@@ -1,0 +1,32 @@
+# Course
+
+A hands-on coding course where each day builds on the previous one, but every day
+lives in its own self-contained directory and runs independently.
+
+## How this repo works
+
+- One top-level directory per day: `day-01/`, `day-02/`, ...
+- Every day directory is a complete, runnable project with its own dependencies,
+  config, and lockfile. Nothing is shared between days in code.
+- Each new day is created by copying the previous day (`cp -R day-01 day-02`) and
+  making that day's changes. Never edit earlier days to fix newer ones.
+- Shared material (syllabus, stack, conventions) lives in `docs/`.
+
+## Running a day
+
+```bash
+cd day-01
+npm install
+npm run dev
+```
+
+## Syllabus
+
+| Day | Topic | Code | Deployment |
+| --- | ----- | ---- | ---------- |
+| 01  | TBD   | [day-01](./day-01) | TBD |
+
+## Common docs
+
+- [Software stack](./docs/software-stack.md) — the stack the course builds on
+- [Conventions](./docs/conventions.md) — how days are structured and created

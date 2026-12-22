@@ -1,0 +1,43 @@
+# Conventions
+
+## Day directories
+
+Each day lives in `day-NN/` and is fully self-contained:
+
+```
+day-NN/
+├── README.md          # goal, run steps, "what changed today"
+├── package.json       # own dependencies
+├── package-lock.json  # own lockfile
+├── .env.example
+└── ...
+```
+
+- A student should be able to `cd day-NN && npm install && npm run dev` with no
+  other setup and no dependency on any other day.
+- Do not share code, packages, or symlinks across day directories. Duplicate
+  instead.
+- Do not edit old days to fix new ones; fix forward in the current day.
+
+## Creating a new day
+
+```bash
+cp -R day-NN day-NN+1
+```
+
+Then make that day's changes, update `day-NN+1/README.md`, add the row to the
+syllabus in the root `README.md`, and commit:
+
+```bash
+git add day-NN+1 README.md
+git commit -m "day-NN+1: <topic>"
+```
+
+## Day README
+
+Each day's README should include:
+
+1. **Goal** — what the student will have working by the end.
+2. **What changed today** — delta from the previous day.
+3. **Setup** — install and run commands.
+4. **Try it** — how to verify it works.
