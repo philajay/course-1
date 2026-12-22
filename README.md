@@ -24,9 +24,11 @@ npm run dev
 
 | Day | Topic | Code | Deployment |
 | --- | ----- | ---- | ---------- |
-| 01  | TBD   | [day-01](./day-01) | TBD |
+| 01  | Empty Folder → Live Global HTTPS App | [day-01](./day-01) | Firebase Hosting |
 
 ## Common docs
 
+- [Instructor notes](./docs/instructor-notes.md) — student setup scripts + OpenCode Desktop download/subscription
 - [Software stack](./docs/software-stack.md) — the stack the course builds on
 - [Conventions](./docs/conventions.md) — how days are structured and created
+- [Course details](./docs/course-details.md) — full 60-day / 12-week blueprint
