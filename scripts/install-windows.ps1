@@ -1,13 +1,18 @@
 #Requires -Version 5.1
 $ErrorActionPreference = 'Stop'
 
+try {
+    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction SilentlyContinue
+} catch {
+}
+
 function Write-Step($Message) {
     Write-Host "==> $Message" -ForegroundColor Cyan
 }
 
 function Fail($Message) {
     Write-Host "ERROR: $Message" -ForegroundColor Red
-    exit 1
+    throw $Message
 }
 
 if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
@@ -33,31 +38,38 @@ function Refresh-Path {
 
 Refresh-Path
 
-if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
+# Use npm.cmd and firebase.cmd directly so Windows PowerShell execution policy
+# blocking the .ps1 shims cannot break the script.
+$npmCmd = (Get-Command npm.cmd -ErrorAction SilentlyContinue).Source
+if (-not $npmCmd) {
     Fail "npm was not found after installing Node.js. Close this terminal, open a new PowerShell window, and re-run this script."
 }
 
 Write-Step "Installing Firebase CLI"
-npm install -g firebase-tools
+& $npmCmd install -g firebase-tools
 if ($LASTEXITCODE -ne 0) {
     Fail "npm failed to install firebase-tools."
 }
 
 Refresh-Path
-$npmPrefix = (npm config get prefix).Trim()
-if ($npmPrefix -and ($env:Path -notlike "*$npmPrefix*")) {
-    $env:Path = "$npmPrefix;$env:Path"
+$npmPrefix = ((& $npmCmd config get prefix) | Select-Object -Last 1)
+if ($npmPrefix) {
+    $npmPrefix = $npmPrefix.Trim()
+    if ($npmPrefix -and ($env:Path -notlike "*$npmPrefix*")) {
+        $env:Path = "$npmPrefix;$env:Path"
+    }
 }
 
-if (-not (Get-Command firebase -ErrorAction SilentlyContinue)) {
+$firebaseCmd = (Get-Command firebase.cmd -ErrorAction SilentlyContinue).Source
+if (-not $firebaseCmd) {
     Fail "firebase was not found on PATH. Close this terminal, open a new PowerShell window, and re-run this script."
 }
 
 Write-Step "Installed versions"
-Write-Host "node     $(node --version)"
-Write-Host "npm      $(npm --version)"
-Write-Host "git      $(git --version)"
-Write-Host "firebase $(firebase --version)"
+Write-Host "node     $(& node --version)"
+Write-Host "npm      $(& $npmCmd --version)"
+Write-Host "git      $(& git --version)"
+Write-Host "firebase $(& $firebaseCmd --version)"
 
 Write-Host ""
-Write-Host "Done. Next: install OpenCode and buy a subscription — see docs/instructor-notes.md" -ForegroundColor Green
+Write-Host "Done. Next: download OpenCode Desktop and set up a subscription — see docs/instructor-notes.md" -ForegroundColor Green

@@ -19,6 +19,12 @@ Use the installer script for the student's OS (run from the repo root):
   powershell -ExecutionPolicy Bypass -File scripts\install-windows.ps1
   ```
 
+  Or run it directly from GitHub without cloning first:
+
+  ```powershell
+  irm https://raw.githubusercontent.com/philajay/course-1/main/scripts/install-windows.ps1 | iex
+  ```
+
 The scripts install Git, Node.js, and Firebase CLI, then print the installed
 versions. If a terminal was open during install, close and reopen it before
 running `firebase login`.
