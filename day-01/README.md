@@ -23,35 +23,32 @@ First day — starting point. No backend, no database, no framework yet.
 
 Complete these steps **before Day 1**, in this order:
 
-### 1. Install Git and clone the course repo
+### 1. Run the installer from GitHub
 
-The course repo is public, so you can clone it before installing anything else.
+No setup needed yet. Run the installer script for your OS from the public repo:
 
-- Check Git: `git --version`
-- If Git is missing:
-  - **macOS:** `xcode-select --install` (or download from
-    [git-scm.com](https://git-scm.com/downloads))
-  - **Windows:** download and install [Git for Windows](https://git-scm.com/downloads)
-- Set your Git identity (used for commits on every day):
+- **macOS:**
 
   ```bash
-  git config --global user.name "Your Name"
-  git config --global user.email "you@example.com"
+  curl -fsSL https://raw.githubusercontent.com/philajay/course-1/main/scripts/install-macos.sh | bash
   ```
 
-- Clone the repo and enter it:
+- **Windows (PowerShell):**
 
-  ```bash
-  git clone https://github.com/philajay/course-1.git
-  cd course-1
+  ```powershell
+  irm https://raw.githubusercontent.com/philajay/course-1/main/scripts/install-windows.ps1 | iex
   ```
 
-### 2. Install Node.js and Firebase CLI
+The script installs Node.js 20+, Firebase CLI, and the tools needed to clone the repo.
 
-Run the installer script from the repo root (`course-1/`):
+### 2. Clone the course repo
 
-- **macOS:** `bash scripts/install-macos.sh`
-- **Windows:** `powershell -ExecutionPolicy Bypass -File scripts\install-windows.ps1`
+Clone the public repo to get the updated code and work inside it:
+
+```bash
+git clone https://github.com/philajay/course-1.git
+cd course-1
+```
 
 ### 3. Install OpenCode Desktop
 
@@ -75,16 +72,12 @@ sign in to OpenCode Desktop and select a model. See
   firebase login
   ```
 
-  For git push later, make sure your GitHub account has access to the course
-  repo (collaborator invite) or work on your own fork.
-
 ### Verify everything is installed
 
 Run these from `course-1/` in a new terminal and confirm each prints a
 version/email:
 
 ```bash
-git --version
 node --version       # v20 or higher
 npm --version
 firebase --version
@@ -106,13 +99,13 @@ Also open **OpenCode Desktop**, sign in, and confirm a model is selected.
 | ---- | ----- | ---- |
 | 0–10 min | Kickoff | What we're building, how every day ends (live URL + proof) |
 | 10–55 min | Lab | Init Firebase Hosting, build `index.html` in OpenCode Desktop, test locally, deploy via OpenCode Desktop |
-| 55–60 min | Wrap | Commit and push via OpenCode Desktop, confirm the live URL |
+| 55–60 min | Wrap | Confirm the live URL |
 | 60–90 min | Proof | Open on phone over cellular data + Lighthouse mobile audit |
 
 ## Lab (60 min)
 
-Run terminal steps from `day-01/`. Building, deployment, and git push are all
-directed through **OpenCode Desktop**.
+Run terminal steps from `day-01/`. Building and deployment are directed through
+**OpenCode Desktop**.
 
 ### 1. Initialise Firebase Hosting
 
@@ -159,16 +152,6 @@ Use OpenCode Desktop to deploy instead of typing the command yourself. Paste:
 
 Approve the command OpenCode runs, then open the live URL it reports.
 
-### 5. Commit and push with OpenCode Desktop
-
-Use OpenCode Desktop for git as well. Paste:
-
-> Stage the `day-01` changes, commit with the message
-> `day-01: live storefront UI on Firebase Hosting`, and push the current branch
-> to the course repository.
-
-Review the diff OpenCode shows you before approving the commit and push.
-
 ## Proof (30 min)
 
 1. Open the live `https://<PROJECT_ID>.web.app` URL on a phone over cellular data
@@ -186,8 +169,8 @@ Review the diff OpenCode shows you before approving the commit and push.
 
 ## Acceptance checklist
 
-- [ ] `day-01/public/index.html` committed
-- [ ] `firebase.json` committed, `public/` folder configured
+- [ ] `day-01/public/index.html` created
+- [ ] `firebase.json` configured with `public/` folder
 - [ ] Live URL loads on a phone over cellular data
 - [ ] Search filters products client-side
 - [ ] Dark mode toggle works and persists
