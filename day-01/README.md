@@ -114,7 +114,7 @@ firebase login
 firebase init hosting
 ```
 
-Answers: public directory `public` · single-page app `No` · GitHub Actions `No` ·
+Answers: public directory `public` · single-page app `Yes` · GitHub Actions `No` ·
 overwrite `index.html` `No`.
 
 ### 2. Build the storefront UI with OpenCode Desktop
