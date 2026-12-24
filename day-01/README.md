@@ -117,6 +117,13 @@ firebase init hosting
 Answers: public directory `public` · single-page app `Yes` · GitHub Actions `No` ·
 overwrite `index.html` `No`.
 
+> **Windows PowerShell says “running scripts is disabled”?** Use `firebase.cmd`
+> instead of `firebase` for every Firebase command (for example
+> `firebase.cmd login`, `firebase.cmd init hosting`,
+> `firebase.cmd emulators:start --only hosting`), or run
+> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once and reopen the
+> terminal.
+
 ### 2. Build the storefront UI with OpenCode Desktop
 
 Open **OpenCode Desktop**, sign in, select a model, and open the `day-01/` folder
@@ -141,7 +148,8 @@ firebase emulators:start --only hosting
 ```
 
 Open `http://localhost:5000`, check mobile viewport in DevTools, toggle dark mode,
-type in search.
+type in search. On Windows, use `firebase.cmd emulators:start --only hosting` if
+scripts are disabled.
 
 ### 4. Deploy with OpenCode Desktop
 
