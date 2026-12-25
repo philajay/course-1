@@ -53,5 +53,20 @@ state.guide = `.course/guides/day-${day}.md`;
 state.source = url;
 writeFileSync(statePath, JSON.stringify(state, null, 2) + "\n");
 
+const progressPath = join(root, ".course", "progress.json");
+let progress = {};
+if (existsSync(progressPath)) {
+  try {
+    progress = JSON.parse(readFileSync(progressPath, "utf8"));
+  } catch {
+    progress = {};
+  }
+}
+if (!progress.days || typeof progress.days !== "object") progress.days = {};
+if (!progress.days[day]) {
+  progress.days[day] = { status: "not_started", checkpoints: [] };
+  writeFileSync(progressPath, JSON.stringify(progress, null, 2) + "\n");
+}
+
 console.log(`Loaded day ${day} guide: .course/guides/day-${day}.md`);
 console.log(`Current day set to ${day}. Ask OpenCode to guide you through it.`);

@@ -9,10 +9,18 @@ for the day the user names.
   "load day 12"), run `node scripts/load-day.mjs <day>`.
 - Read `.course/current-day.json`, then read the guide file it points to
   (`.course/guides/day-NN.md`).
-- Walk the user through that guide step-by-step: prerequisites, lab, local test,
-  deploy, proof, and acceptance checklist.
+- Read `PROJECT.md`. If it is still empty (identity fields are `TBD`), ask at
+  most 2–3 questions that are actually needed for today's guide, with sensible
+  defaults. Never ask about future-day details upfront; leave them `TBD`.
+- Create/update `PROJECT.md` with the user's answers (identity, decisions, and
+  durable notes). Record transient checkpoints in `.course/progress.json`.
+- Build a plan from today's guide customized with `PROJECT.md` values, then walk
+  the user through it step-by-step: prerequisites, lab, local test, deploy,
+  proof, and acceptance checklist.
+- Confirm each checkpoint before moving on; ask only when blocked.
+- After a checkpoint/day is complete, update `PROJECT.md` day notes and
+  `.course/progress.json` (status, proof results, URLs if relevant).
 - Do not assume a fixed day; always load the day the user specifies.
-- Do not skip proof steps; confirm each checkpoint before moving on.
 - Keep the stack consistent with `STACK.md` / `stack.json`.
 
 ## Rules

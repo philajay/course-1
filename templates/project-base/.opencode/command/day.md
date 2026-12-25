@@ -8,6 +8,12 @@ The user requested course day: $ARGUMENTS
 1. Run `node scripts/load-day.mjs $ARGUMENTS` to download that day's README into
    `.course/guides/day-NN.md` and update `.course/current-day.json`.
 2. Read `.course/current-day.json`, then read the guide file it points to.
-3. Summarize the goal and guide the user step-by-step through that guide
-   (prerequisites, lab, test, deploy, proof, acceptance checklist).
-4. Keep the stack consistent with `STACK.md` / `stack.json`.
+3. Read `PROJECT.md`. If its identity fields are `TBD`, ask at most 2–3
+   questions needed for today's guide (with defaults) and fill in only those
+   details. Never ask about future-day details now.
+4. Append durable answers/decisions to `PROJECT.md`; track checkpoints in
+   `.course/progress.json`.
+5. Build a personalized plan from today's guide using `PROJECT.md`, then guide
+   the user step-by-step (prerequisites, lab, test, deploy, proof, checklist).
+   Confirm each checkpoint and update progress as you go.
+6. Keep the stack consistent with `STACK.md` / `stack.json`.
