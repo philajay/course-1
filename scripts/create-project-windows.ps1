@@ -23,6 +23,37 @@ function Fail($Message) {
     throw $Message
 }
 
+# Native commands (git, firebase, npm) often write warnings/progress to stderr.
+# Windows PowerShell 5.1 can turn stderr output into a terminating
+# NativeCommandError when $ErrorActionPreference is Stop, so temporarily relax
+# it around native invocations and capture stdout separately when needed.
+function Invoke-Native {
+    param(
+        [Parameter(Mandatory = $true)][string]$FilePath,
+        [string[]]$Arguments = @(),
+        [switch]$CaptureOutput,
+        [switch]$SuppressStdErr
+    )
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        if ($CaptureOutput) {
+            if ($SuppressStdErr) {
+                $output = & $FilePath @Arguments 2>$null
+            } else {
+                $output = & $FilePath @Arguments 2>&1
+            }
+            $code = $LASTEXITCODE
+            $text = (($output | ForEach-Object { "$_" }) -join "`n").Trim()
+            return [pscustomobject]@{ ExitCode = $code; Output = $text }
+        }
+        & $FilePath @Arguments 2>&1 | ForEach-Object { Write-Host "$_" }
+        return [pscustomobject]@{ ExitCode = $LASTEXITCODE; Output = "" }
+    } finally {
+        $ErrorActionPreference = $previous
+    }
+}
+
 $Target = ""
 $ProjectId = if ($env:FIREBASE_PROJECT_ID) { $env:FIREBASE_PROJECT_ID } else { "" }
 $NoFirebase = $false
@@ -72,8 +103,8 @@ if ($scriptDir -and (Test-Path (Join-Path $scriptDir '..\templates\project-base'
         Fail "git was not found. Run scripts\install-windows.ps1 first."
     }
     $tmpRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("course-1-" + [guid]::NewGuid().ToString("N"))
-    & git clone --depth 1 https://github.com/philajay/course-1.git (Join-Path $tmpRoot 'course-1') | Out-Null
-    if ($LASTEXITCODE -ne 0) { Fail "Could not clone https://github.com/philajay/course-1.git" }
+    $clone = Invoke-Native -FilePath "git" -Arguments @("clone", "--depth", "1", "https://github.com/philajay/course-1.git", (Join-Path $tmpRoot "course-1")) -CaptureOutput -SuppressStdErr
+    if ($clone.ExitCode -ne 0) { Fail "Could not clone https://github.com/philajay/course-1.git" }
     $templateDir = Join-Path $tmpRoot 'course-1\templates\project-base'
 }
 
@@ -147,13 +178,16 @@ try {
         }
         if (-not $ProjectId) { Fail "No project ID provided" }
 
-        & $firebase projects:list --json 2>$null | Out-Null
-        $projectsJson = (& $firebase projects:list --json 2>$null) -join "`n"
-        if (-not $projectsJson) {
+        $list = Invoke-Native -FilePath $firebase -Arguments @("projects:list", "--json") -CaptureOutput -SuppressStdErr
+        if ($list.ExitCode -ne 0 -or -not $list.Output) {
             Write-Step "Firebase login required"
-            & $firebase login
-            $projectsJson = (& $firebase projects:list --json 2>$null) -join "`n"
+            $login = Invoke-Native -FilePath $firebase -Arguments @("login")
+            if ($login.ExitCode -ne 0) { Fail "Firebase login failed." }
+            $list = Invoke-Native -FilePath $firebase -Arguments @("projects:list", "--json") -CaptureOutput -SuppressStdErr
         }
+        $projectsJson = $list.Output
+        $jsonStart = $projectsJson.IndexOf("{")
+        if ($jsonStart -gt 0) { $projectsJson = $projectsJson.Substring($jsonStart) }
         if (-not $projectsJson) { Fail "Could not list Firebase projects. Run firebase login and retry." }
 
         try {

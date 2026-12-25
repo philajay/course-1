@@ -23,15 +23,45 @@ function Fail($Message) {
     throw $Message
 }
 
+# Native commands (winget, npm, git) can write warnings/progress to stderr.
+# Windows PowerShell 5.1 may turn stderr into a terminating NativeCommandError
+# when $ErrorActionPreference is Stop, so relax it around native invocations.
+function Invoke-Native {
+    param(
+        [Parameter(Mandatory = $true)][string]$FilePath,
+        [string[]]$Arguments = @(),
+        [switch]$CaptureOutput,
+        [switch]$SuppressStdErr
+    )
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        if ($CaptureOutput) {
+            if ($SuppressStdErr) {
+                $output = & $FilePath @Arguments 2>$null
+            } else {
+                $output = & $FilePath @Arguments 2>&1
+            }
+            $code = $LASTEXITCODE
+            $text = (($output | ForEach-Object { "$_" }) -join "`n").Trim()
+            return [pscustomobject]@{ ExitCode = $code; Output = $text }
+        }
+        & $FilePath @Arguments 2>&1 | ForEach-Object { Write-Host "$_" }
+        return [pscustomobject]@{ ExitCode = $LASTEXITCODE; Output = "" }
+    } finally {
+        $ErrorActionPreference = $previous
+    }
+}
+
 if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
     Fail "winget was not found. Install 'App Installer' from the Microsoft Store, then re-run this script."
 }
 
 function Install-WingetPackage($Id, $Name) {
     Write-Step "Installing $Name"
-    winget install --id $Id --exact --source winget --accept-package-agreements --accept-source-agreements
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host "winget returned exit code $LASTEXITCODE for $Name (it may already be installed). Continuing..." -ForegroundColor Yellow
+    $result = Invoke-Native -FilePath "winget" -Arguments @("install", "--id", $Id, "--exact", "--source", "winget", "--accept-package-agreements", "--accept-source-agreements")
+    if ($result.ExitCode -ne 0) {
+        Write-Host "winget returned exit code $($result.ExitCode) for $Name (it may already be installed). Continuing..." -ForegroundColor Yellow
     }
 }
 
@@ -54,13 +84,14 @@ if (-not $npmCmd) {
 }
 
 Write-Step "Installing Firebase CLI"
-& $npmCmd install -g firebase-tools
-if ($LASTEXITCODE -ne 0) {
+$npmInstall = Invoke-Native -FilePath $npmCmd -Arguments @("install", "-g", "firebase-tools")
+if ($npmInstall.ExitCode -ne 0) {
     Fail "npm failed to install firebase-tools."
 }
 
 Refresh-Path
-$npmPrefix = ((& $npmCmd config get prefix) | Select-Object -Last 1)
+$prefixResult = Invoke-Native -FilePath $npmCmd -Arguments @("config", "get", "prefix") -CaptureOutput -SuppressStdErr
+$npmPrefix = (($prefixResult.Output -split "`n") | Where-Object { $_ -and $_.Trim() } | Select-Object -Last 1)
 if ($npmPrefix) {
     $npmPrefix = $npmPrefix.Trim()
     if ($npmPrefix -and ($env:Path -notlike "*$npmPrefix*")) {
@@ -74,10 +105,14 @@ if (-not $firebaseCmd) {
 }
 
 Write-Step "Installed versions"
-Write-Host "node     $(& node --version)"
-Write-Host "npm      $(& $npmCmd --version)"
-Write-Host "git      $(& git --version)"
-Write-Host "firebase $(& $firebaseCmd --version)"
+$nodeVersion = Invoke-Native -FilePath "node" -Arguments @("--version") -CaptureOutput -SuppressStdErr
+$npmVersion = Invoke-Native -FilePath $npmCmd -Arguments @("--version") -CaptureOutput -SuppressStdErr
+$gitVersion = Invoke-Native -FilePath "git" -Arguments @("--version") -CaptureOutput -SuppressStdErr
+$firebaseVersion = Invoke-Native -FilePath $firebaseCmd -Arguments @("--version") -CaptureOutput -SuppressStdErr
+Write-Host "node     $($nodeVersion.Output)"
+Write-Host "npm      $($npmVersion.Output)"
+Write-Host "git      $($gitVersion.Output)"
+Write-Host "firebase $($firebaseVersion.Output)"
 
 Write-Host ""
 Write-Host "Done. Next: download OpenCode Desktop and set up a subscription — see docs/instructor-notes.md" -ForegroundColor Green
