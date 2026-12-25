@@ -7,63 +7,7 @@
 
 ---
 
-## 1. The Big Picture: A Website Is Like a Restaurant
-
-Imagine opening a small restaurant.
-
-- **Frontend** = the **dining room and menu** that customers see and touch.
-- **Backend** = the **kitchen**. Customers do not walk into the kitchen; they
-  send an order from the dining room.
-- **API** = the **waiter / order counter** that carries requests between the
-  dining room and the kitchen.
-- **Catalog data** = the **pantry / recipe book** where the kitchen gets items.
-- **Hosting** = the **building’s public address** on the internet.
-- **Cloud Function** = a **cloud kitchen** that wakes up only when an order
-  arrives and sleeps when nobody needs it.
-
-```mermaid
-flowchart LR
-    U["Visitor on phone or laptop"] --> F["Frontend<br/>what people see"]
-    F -->|"asks for data<br/>GET /api/items?q=bali"| A["API<br/>waiter"]
-    A --> B["Backend logic<br/>kitchen"]
-    B --> D["Catalog data<br/>pantry / recipe book"]
-    D --> B
-    B --> A
-    A -->|"JSON response"| F
-```
-
-> **In plain English:** Today we replace a paper menu (hardcoded page) with a
-> real kitchen that can fetch live items from a catalog and send them back to
-> the page.
-
----
-
-## 2. Plain-English Glossary
-
-| Word | Plain meaning | Restaurant analogy |
-| --- | --- | --- |
-| Frontend | The part of the app people see and click | Dining room + menu |
-| Backend | The part that does work behind the scenes | Kitchen |
-| API | A way for two programs to talk to each other | Waiter / order counter |
-| Request | A message asking for something | “One plate of pasta, please” |
-| Response | The answer sent back | The plate of pasta |
-| Endpoint | A specific address for one job | Specific counter: “orders here” |
-| JSON | A simple text format for structured data | Printed order slip |
-| Query parameter | Extra detail attached to a web address, after `?` | Note on the order: “no onions” |
-| Express | A popular tool for writing a backend in JavaScript | Kitchen workflow |
-| Function (Cloud Function) | Backend code that runs on demand in the cloud | Cloud kitchen that wakes up on orders |
-| Deploy | Publish code so anyone can use it | Open the restaurant to the public |
-| Build | Convert source files into files browsers can run | Prep ingredients before service |
-| Debounce | Wait until typing pauses before acting | Waiter waits 0.3 seconds before running to the kitchen |
-| Hosting | The public web address that serves the frontend | Restaurant address |
-| Rewrite | Send a path to a different destination | “All kitchen orders go through this side door” |
-| CORS | Browser rule about whether one address can call another | Security check at the door |
-| Cold start | First request after a quiet period takes a little longer | Waking up the kitchen |
-| Blaze plan | Firebase’s paid-as-you-go plan | Utilities plan needed to run the cloud kitchen |
-
----
-
-## 3. The Problem: Why a Static Page Is Not Enough
+## 1. The Problem: Why a Static Page Is Not Enough
 
 Meet the owner of **Tours and Travels**. On Day 1, you made a nice-looking static
 page. Everything is already written into that page: tour names, prices, photo
@@ -131,6 +75,62 @@ flowchart LR
 In Day 02, we make this real with one endpoint:
 `GET /api/items?q=<search term>`. Later days replace the sample catalog with a
 real database, but the page still asks the same kind of API.
+
+---
+
+## 2. The Big Picture: A Website Is Like a Restaurant
+
+Imagine opening a small restaurant.
+
+- **Frontend** = the **dining room and menu** that customers see and touch.
+- **Backend** = the **kitchen**. Customers do not walk into the kitchen; they
+  send an order from the dining room.
+- **API** = the **waiter / order counter** that carries requests between the
+  dining room and the kitchen.
+- **Catalog data** = the **pantry / recipe book** where the kitchen gets items.
+- **Hosting** = the **building’s public address** on the internet.
+- **Cloud Function** = a **cloud kitchen** that wakes up only when an order
+  arrives and sleeps when nobody needs it.
+
+```mermaid
+flowchart LR
+    U["Visitor on phone or laptop"] --> F["Frontend<br/>what people see"]
+    F -->|"asks for data<br/>GET /api/items?q=bali"| A["API<br/>waiter"]
+    A --> B["Backend logic<br/>kitchen"]
+    B --> D["Catalog data<br/>pantry / recipe book"]
+    D --> B
+    B --> A
+    A -->|"JSON response"| F
+```
+
+> **In plain English:** Today we replace a paper menu (hardcoded page) with a
+> real kitchen that can fetch live items from a catalog and send them back to
+> the page.
+
+---
+
+## 3. Plain-English Glossary
+
+| Word | Plain meaning | Restaurant analogy |
+| --- | --- | --- |
+| Frontend | The part of the app people see and click | Dining room + menu |
+| Backend | The part that does work behind the scenes | Kitchen |
+| API | A way for two programs to talk to each other | Waiter / order counter |
+| Request | A message asking for something | “One plate of pasta, please” |
+| Response | The answer sent back | The plate of pasta |
+| Endpoint | A specific address for one job | Specific counter: “orders here” |
+| JSON | A simple text format for structured data | Printed order slip |
+| Query parameter | Extra detail attached to a web address, after `?` | Note on the order: “no onions” |
+| Express | A popular tool for writing a backend in JavaScript | Kitchen workflow |
+| Function (Cloud Function) | Backend code that runs on demand in the cloud | Cloud kitchen that wakes up on orders |
+| Deploy | Publish code so anyone can use it | Open the restaurant to the public |
+| Build | Convert source files into files browsers can run | Prep ingredients before service |
+| Debounce | Wait until typing pauses before acting | Waiter waits 0.3 seconds before running to the kitchen |
+| Hosting | The public web address that serves the frontend | Restaurant address |
+| Rewrite | Send a path to a different destination | “All kitchen orders go through this side door” |
+| CORS | Browser rule about whether one address can call another | Security check at the door |
+| Cold start | First request after a quiet period takes a little longer | Waking up the kitchen |
+| Blaze plan | Firebase’s paid-as-you-go plan | Utilities plan needed to run the cloud kitchen |
 
 ---
 
