@@ -3,6 +3,11 @@
 > **This is a template guide.** The agent must instantiate every `{{...}}`
 > placeholder from `PROJECT.md` before guiding the user. Never run literal
 > examples from this guide unless `PROJECT.md` explicitly selects them.
+>
+> **Beginner lecture (read/download):**
+> [LECTURE.md](https://github.com/philajay/course-1/blob/main/day-02/LECTURE.md)
+> — the agent downloads it to `.course/lectures/day-02.md` and walks you
+> through it before the lab.
 
 > **Blaze plan required:** Day 2 deploys a 2nd-gen Cloud Function. New Firebase
 > projects default to Spark, which blocks Functions deploys. Upgrade the

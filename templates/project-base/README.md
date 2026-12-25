@@ -16,10 +16,11 @@ Or run:
 node scripts/load-day.mjs 2
 ```
 
-The agent downloads `day-NN/README.md` into `.course/guides/day-NN.md`, records
-it in `.course/current-day.json`, fills in only the project details needed for
-that day in `PROJECT.md` (asking at most 3 questions the first time, including
-an optional reference website for design inspiration), and
+The agent downloads `day-NN/README.md` into `.course/guides/day-NN.md` and the
+day's beginner lecture (when available) into `.course/lectures/day-NN.md`,
+records them in `.course/current-day.json`, fills in only the project details
+needed for that day in `PROJECT.md` (asking at most 3 questions the first time,
+including an optional reference website for design inspiration), and
 generates a project-specific plan at `plans/day-NN.md` (committed as the
 project's evolving blueprint).
 For UI days, the agent analyzes the reference website (using Playwright, installed

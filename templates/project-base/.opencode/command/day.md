@@ -6,8 +6,11 @@ agent: build
 The user requested course day: $ARGUMENTS
 
 1. Run `node scripts/load-day.mjs $ARGUMENTS` to download that day's README into
-   `.course/guides/day-NN.md` and update `.course/current-day.json`.
-2. Read `.course/current-day.json`, then read the guide file it points to.
+   `.course/guides/day-NN.md`, lecture (if available) into
+   `.course/lectures/day-NN.md`, and update `.course/current-day.json`.
+2. Read `.course/current-day.json`, then read the guide file and lecture file
+   (if present) it points to. Guide the user through the lecture basics first
+   (or summarize key concepts), then through the lab plan.
 3. Read `PROJECT.md`. If identity/catalog fields are `TBD`, ask at most 3
    questions needed for today's guide (with defaults), including the optional
    reference website for UI replication and the catalog

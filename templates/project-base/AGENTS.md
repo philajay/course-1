@@ -8,7 +8,9 @@ for the day the user names.
 - When the user says a day (for example "start day 2", "today is day 4", or
   "load day 12"), run `node scripts/load-day.mjs <day>`.
 - Read `.course/current-day.json`, then read the guide file it points to
-  (`.course/guides/day-NN.md`).
+  (`.course/guides/day-NN.md`). If the state includes a `lecture` path
+  (`.course/lectures/day-NN.md`), read it too and guide the user through the
+  lecture before the lab (or summarize it for absolute beginners).
 - Read `PROJECT.md`. If identity/catalog fields are still `TBD`, ask at most 3
   questions that are actually needed for today's guide, with sensible defaults.
   Include the optional **reference website** for UI replication and the

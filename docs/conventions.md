@@ -51,3 +51,6 @@ Each day's README should include:
    design blueprint in `design/UI_REFERENCE.md`, replicate layout/UX with the
    project's own branding/content, and verify visual fidelity on mobile +
    desktop.
+7. **Lecture** — each day should ship a `LECTURE.md` (under `day-NN/`) with
+   plain-language explanations and Mermaid diagrams for absolute beginners;
+   `load-day` downloads it to `.course/lectures/day-NN.md` for the student.

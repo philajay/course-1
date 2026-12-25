@@ -39,6 +39,26 @@ mkdirSync(guidesDir, { recursive: true });
 const guidePath = join(guidesDir, `day-${day}.md`);
 writeFileSync(guidePath, guide);
 
+const lectureUrl = `${base}/day-${day}/LECTURE.md`;
+let lectureRelPath = null;
+try {
+  const lectureResponse = await fetch(lectureUrl);
+  if (lectureResponse.ok) {
+    let lecture = await lectureResponse.text();
+    lecture = lecture.replace(
+      /\]\(\.\.\/docs\//g,
+      "](https://github.com/philajay/course-1/blob/main/docs/"
+    );
+    const lecturesDir = join(root, ".course", "lectures");
+    mkdirSync(lecturesDir, { recursive: true });
+    const lecturePath = join(lecturesDir, `day-${day}.md`);
+    writeFileSync(lecturePath, lecture);
+    lectureRelPath = `.course/lectures/day-${day}.md`;
+  }
+} catch {
+  lectureRelPath = null;
+}
+
 const statePath = join(root, ".course", "current-day.json");
 let state = {};
 if (existsSync(statePath)) {
@@ -52,6 +72,8 @@ state.day = day;
 state.guide = `.course/guides/day-${day}.md`;
 state.plan = `plans/day-${day}.md`;
 state.source = url;
+state.lecture = lectureRelPath;
+if (lectureRelPath) state.lectureSource = lectureUrl;
 writeFileSync(statePath, JSON.stringify(state, null, 2) + "\n");
 mkdirSync(join(root, "plans"), { recursive: true });
 
@@ -71,4 +93,9 @@ if (!progress.days[day]) {
 }
 
 console.log(`Loaded day ${day} guide: .course/guides/day-${day}.md`);
+if (lectureRelPath) {
+  console.log(`Loaded day ${day} lecture: ${lectureRelPath}`);
+} else {
+  console.log(`No lecture found for day ${day} (optional).`);
+}
 console.log(`Current day set to ${day}. Ask OpenCode to guide you through it.`);
