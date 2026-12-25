@@ -26,6 +26,8 @@ project's evolving blueprint).
 For UI days, the agent analyzes the reference website (using Playwright, installed
 if missing) and records the design blueprint in `design/UI_REFERENCE.md`; you can
 also run `/design` to refresh it.
+You can ask the `tutor` skill (or `/tutor`) any beginner question about the
+day's lecture, or ask it to guide you through a small incremental change.
 It then guides you through that plan — lab, proof, and acceptance checklist —
 adapting generic guide steps to your project's values while keeping the
 required outcomes intact.

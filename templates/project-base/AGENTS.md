@@ -43,6 +43,9 @@ for the day the user names.
 - Update the plan + `.course/progress.json` as checkpoints complete, and record
   durable decisions in `PROJECT.md`.
 - Do not assume a fixed day; always load the day the user specifies.
+- When the student asks a beginner question about the current day's lecture or
+  wants a small incremental change/tweak explained or guided, use the `tutor`
+  skill (`.opencode/skills/tutor/SKILL.md`); the user can also invoke `/tutor`.
 - Keep the stack consistent with `STACK.md` / `stack.json`.
 
 ## Reference website UI replication

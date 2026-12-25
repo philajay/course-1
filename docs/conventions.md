@@ -54,3 +54,6 @@ Each day's README should include:
 7. **Lecture** — each day should ship a `LECTURE.md` (under `day-NN/`) with
    plain-language explanations and Mermaid diagrams for absolute beginners;
    `load-day` downloads it to `.course/lectures/day-NN.md` for the student.
+8. **Tutor skill** — the project template ships `.opencode/skills/tutor/SKILL.md`
+   (and `/tutor`) so students can ask beginner questions about the loaded
+   lecture or get one small incremental change explained/guided safely.

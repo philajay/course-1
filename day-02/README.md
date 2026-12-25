@@ -7,7 +7,8 @@
 > **Beginner lecture (read/download):**
 > [LECTURE.md](https://github.com/philajay/course-1/blob/main/day-02/LECTURE.md)
 > — the agent downloads it to `.course/lectures/day-02.md` and walks you
-> through it before the lab.
+> through it before the lab. Ask the `tutor` skill (or `/tutor`) any questions
+> about the lecture or for help with a small incremental change.
 
 > **Blaze plan required:** Day 2 deploys a 2nd-gen Cloud Function. New Firebase
 > projects default to Spark, which blocks Functions deploys. Upgrade the

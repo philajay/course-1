@@ -16,6 +16,8 @@ const managed = [
   ".opencode/command/copy-stack.md",
   ".opencode/command/day.md",
   ".opencode/command/design.md",
+  ".opencode/command/tutor.md",
+  ".opencode/skills/tutor/SKILL.md",
   "design/README.md",
   "scripts/check-stack.mjs",
   "scripts/load-day.mjs",
