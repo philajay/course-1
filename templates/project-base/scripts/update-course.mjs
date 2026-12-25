@@ -18,6 +18,7 @@ const managed = [
   "scripts/check-stack.mjs",
   "scripts/load-day.mjs",
   "scripts/update-course.mjs",
+  "plans/README.md",
 ];
 const manifestPath = join(root, ".course-manifest.json");
 let manifest = {};

@@ -14,10 +14,13 @@ for the day the user names.
   defaults. Never ask about future-day details upfront; leave them `TBD`.
 - Create/update `PROJECT.md` with the user's answers (identity, decisions, and
   durable notes). Record transient checkpoints in `.course/progress.json`.
-- Build a personalized plan from today's guide customized with `PROJECT.md` values
-  and save it to `.course/plans/day-NN.md` (do not edit the downloaded guide).
+- Read prior `plans/day-*.md` as the project blueprint, then build a
+  personalized plan from today's guide customized with `PROJECT.md` values and
+  save it to `plans/day-NN.md` (do not edit the downloaded guide).
   Include project-specific names, routes, data values, commands, existing-code
   notes, and mark any guide items that do not apply and why.
+- Plans are committed blueprints: keep them in sync with changes and do not
+  delete earlier plans.
 - Show the plan to the user for confirmation, then walk through it step-by-step:
   prerequisites, lab, local test, deploy, proof, and acceptance checklist.
   Keep the guide's proof/acceptance criteria intact even when steps are adapted.

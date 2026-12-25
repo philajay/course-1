@@ -50,10 +50,10 @@ if (existsSync(statePath)) {
 }
 state.day = day;
 state.guide = `.course/guides/day-${day}.md`;
-state.plan = `.course/plans/day-${day}.md`;
+state.plan = `plans/day-${day}.md`;
 state.source = url;
 writeFileSync(statePath, JSON.stringify(state, null, 2) + "\n");
-mkdirSync(join(root, ".course", "plans"), { recursive: true });
+mkdirSync(join(root, "plans"), { recursive: true });
 
 const progressPath = join(root, ".course", "progress.json");
 let progress = {};
