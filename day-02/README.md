@@ -60,6 +60,17 @@ Complete these before the lab:
    );
    ```
 
+## Project inputs
+
+Use the values in `PROJECT.md` when building today's plan and UI:
+
+- **Store name / tagline** → header branding, page title, empty states
+- **Currency / locale** → product price formatting
+- **Catalog focus** → default search hint, sample categories/filters
+
+Keep the proof and acceptance criteria below intact; adapt names, labels, and
+sample values to the student's project.
+
 ## Schedule (90 min)
 
 | Time | Phase | What |

@@ -19,7 +19,10 @@ node scripts/load-day.mjs 2
 The agent downloads `day-NN/README.md` into `.course/guides/day-NN.md`, records
 it in `.course/current-day.json`, fills in only the project details needed for
 that day in `PROJECT.md` (asking at most 2–3 questions the first time), and
-guides you through the lab, proof, and acceptance checklist.
+generates a project-specific plan at `.course/plans/day-NN.md`.
+It then guides you through that plan — lab, proof, and acceptance checklist —
+adapting generic guide steps to your project's values while keeping the
+required outcomes intact.
 
 - **All days / syllabus:**
   https://github.com/philajay/course-1#syllabus

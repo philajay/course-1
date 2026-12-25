@@ -41,3 +41,5 @@ Each day's README should include:
 2. **What changed today** — delta from the previous day.
 3. **Setup** — install and run commands.
 4. **Try it** — how to verify it works.
+5. **Project inputs** — which `PROJECT.md` values to apply and how to adapt the
+   plan to the student's project while keeping proof/acceptance criteria intact.

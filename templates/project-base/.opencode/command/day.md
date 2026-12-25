@@ -13,7 +13,12 @@ The user requested course day: $ARGUMENTS
    details. Never ask about future-day details now.
 4. Append durable answers/decisions to `PROJECT.md`; track checkpoints in
    `.course/progress.json`.
-5. Build a personalized plan from today's guide using `PROJECT.md`, then guide
-   the user step-by-step (prerequisites, lab, test, deploy, proof, checklist).
-   Confirm each checkpoint and update progress as you go.
-6. Keep the stack consistent with `STACK.md` / `stack.json`.
+5. Adapt the downloaded day guide into a project-specific plan at
+   `.course/plans/day-NN.md`: replace generic names/values/routes with this
+   project's values from `PROJECT.md` and the existing code, and note anything
+   that does not apply. Do not modify the downloaded guide itself.
+6. Show the plan to the user for approval, then guide them through it
+   step-by-step (prerequisites, lab, test, deploy, proof, checklist). Keep the
+   guide's proof/acceptance criteria intact. Confirm each checkpoint and update
+   the plan + progress as you go.
+7. Keep the stack consistent with `STACK.md` / `stack.json`.
