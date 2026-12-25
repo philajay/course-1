@@ -6,4 +6,7 @@ repo as the project's evolving blueprint.
 
 - Read previous plans before creating a new day's plan.
 - Keep plans aligned with `PROJECT.md`, `STACK.md`, and the current code.
+- Every plan must include a **Data & domain mapping** section (entity, data
+  source, categories, sample search term, images) and a **Domain relevance**
+  proof/acceptance check so generic sample data never leaks into the project.
 - Do not edit the downloaded guide in `.course/guides/`; edit the plan instead.

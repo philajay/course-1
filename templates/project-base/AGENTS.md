@@ -9,12 +9,13 @@ for the day the user names.
   "load day 12"), run `node scripts/load-day.mjs <day>`.
 - Read `.course/current-day.json`, then read the guide file it points to
   (`.course/guides/day-NN.md`).
-- Read `PROJECT.md`. If it is still empty (identity fields are `TBD`), ask at
-  most 3 questions that are actually needed for today's guide, with sensible
-  defaults. Include the optional **reference website** for visual/UX
-  inspiration. Never ask about future-day details upfront; leave them `TBD`.
-  If the student provides a reference website, use it only for design/layout
-  inspiration (never copy branding/content, and never violate `STACK.md`).
+- Read `PROJECT.md`. If identity/catalog fields are still `TBD`, ask at most 3
+  questions that are actually needed for today's guide, with sensible defaults.
+  Include the optional **reference website** for visual/UX inspiration and the
+  catalog entity/source/sample search term when relevant. Never ask about
+  future-day details upfront; leave them `TBD`. If the student provides a
+  reference website, use it only for design/layout inspiration (never copy
+  branding/content, and never violate `STACK.md`).
 - Create/update `PROJECT.md` with the user's answers (identity, decisions, and
   durable notes). Record transient checkpoints in `.course/progress.json`.
 - Read prior `plans/day-*.md` as the project blueprint, then build a
@@ -22,6 +23,14 @@ for the day the user names.
   save it to `plans/day-NN.md` (do not edit the downloaded guide).
   Include project-specific names, routes, data values, commands, existing-code
   notes, and mark any guide items that do not apply and why.
+- Guides are **templates**: never copy literal sample values/domains from a guide
+  (for example `dummyjson`, `phone`, or unrelated product data) when they
+  contradict `PROJECT.md`. Instantiate placeholders and add a **Data & domain
+  mapping** section to the plan: entity label, data source, categories, sample
+  search term, and image/thumbnail strategy.
+- Add a **Domain relevance** proof/acceptance check to every plan: the UI and API
+  must return only project-domain items and search must work with the project's
+  own sample search term.
 - Plans are committed blueprints: keep them in sync with changes and do not
   delete earlier plans.
 - Show the plan to the user for confirmation, then walk through it step-by-step:

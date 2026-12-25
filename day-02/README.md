@@ -1,36 +1,78 @@
-# Day 02 (Combined Day 2–3) — Vite + React Storefront → Live Express API on Cloud Functions (2nd Gen) + Debounced Search
+# Day 02 (Combined Day 2–3) — {{StoreName}} Vite + React Storefront → Live Express API on Cloud Functions (2nd Gen) + Debounced Search
+
+> **This is a template guide.** The agent must instantiate every `{{...}}`
+> placeholder from `PROJECT.md` before guiding the user. Never run literal
+> examples from this guide unless `PROJECT.md` explicitly selects them.
 
 > **Blaze plan required:** Day 2 deploys a 2nd-gen Cloud Function. New Firebase
 > projects default to Spark, which blocks Functions deploys. Upgrade the
-> `course-1` project to the **Blaze plan** and set budget alerts at **$5 / $10 /
-> $20** before starting today. Keep Function guardrails low
+> student's Firebase project to the **Blaze plan** and set budget alerts at
+> **$5 / $10 / $20** before starting today. Keep Function guardrails low
 > (`maxInstances: 2`, `memory: "256MiB"`, `minInstances: 0`).
+
+## Agent: how to instantiate this template
+
+1. Read `PROJECT.md`. If required fields are `TBD`, ask at most 3 questions needed
+   for today (with defaults) and update `PROJECT.md` first. Never ask future-day
+   details.
+2. Fill the placeholder table below.
+3. Write the personalized plan to `plans/day-02.md` including a **Data & domain
+   mapping** section and a **Domain relevance** verification step.
+4. Walk the user through the personalized plan step-by-step.
+
+| Placeholder | Meaning | Source |
+| --- | --- | --- |
+| `{{StoreName}}` | Project/brand name | `PROJECT.md` Identity |
+| `{{Tagline}}` | Project tagline | `PROJECT.md` Identity |
+| `{{CurrencyLocale}}` | Currency + locale (e.g. `INR / en-IN`) | `PROJECT.md` Identity |
+| `{{EntityLabel}}` / `{{EntityPlural}}` | What a catalog item is called in this project (product, tour, package, course, …) | `PROJECT.md` Catalog |
+| `{{CatalogSource}}` | `local seed JSON` or `external API` (API name/URL) | `PROJECT.md` Catalog |
+| `{{Categories}}` | 3+ realistic categories for this project | `PROJECT.md` Catalog |
+| `{{SampleSearchTerm}}` | A real project-domain search term (e.g. `bali`, `adventure`, `headphones`) | `PROJECT.md` Catalog |
+| `{{ReferenceWebsite}}` | Optional visual/UX inspiration URL | `PROJECT.md` Identity |
+
+**Domain rules**
+- Never keep placeholder/demo data that contradicts the project's catalog
+  focus (for example, phone/beauty products in a tours project).
+- `dummyjson.com` is **only** an optional recipe for retail-product projects that
+  choose an external demo API. For other projects, or when no API is selected,
+  use `local seed JSON`: create `backend/data/catalog.json` with **30+ realistic
+  `{{EntityPlural}}`** covering `{{Categories}}` and `{{SampleSearchTerm}}`.
+- Keep the API item contract stable: `{ id, title, price, category, thumbnail,
+  stock }`, interpreted as domain slots (name/title, price, category/theme,
+  image, availability/stock).
+- Reference website is for layout/color/typography inspiration only; never copy
+  branding or content, and never change the locked stack.
 
 ## Goal
 
-Upgrade the Day 1 static storefront into a modular **Vite + React** app backed by
-a live **Node.js Express API** on **Cloud Functions for Firebase (2nd Gen)**. The
-API proxies live products from `dummyjson.com`, and the UI searches them with a
-300ms debounce.
+Upgrade the project storefront into a modular **Vite + React** app for
+**{{StoreName}}** backed by a live **Node.js Express API** on **Cloud Functions
+for Firebase (2nd Gen)**. The API serves 30+ project-domain `{{EntityPlural}}`
+from **{{CatalogSource}}**, and the UI searches them with a 300ms debounce.
 
 ## Daily Gain
 
-Hardcoded HTML → Vite + React storefront + live Express API serving 30+ products
-with photos, prices, stock, and debounced search (~80% fewer wasted API calls).
+Hardcoded UI → Vite + React storefront + live Express API serving 30+
+`{{EntityPlural}}` with images, prices, categories, availability, and debounced
+search (~80% fewer wasted API calls).
 
 ## What changed today
 
-- Day 1 `public/index.html` → Vite + React + Tailwind app in `frontend/`.
+- Existing Day 1 UI (if present) → Vite + React + Tailwind app in `frontend/`.
 - No backend → Express API in `backend/` exported as 2nd-gen Function `api`.
-- 6 hardcoded items → `GET /api/items?q=` proxying `https://dummyjson.com/products`
-  and returning clean `{ id, title, price, category, thumbnail, stock }`.
+- Static/catalog data → `GET /api/items?q=` serving project-domain
+  `{{EntityPlural}}` with `{ id, title, price, category, thumbnail, stock }`.
 - Search → 300ms debounce with loading skeletons and one API call per settled
   query.
 
 ## Ships Today
 
-- `frontend/` — Vite + React + Tailwind storefront, builds to `frontend/dist`
+- `frontend/` — Vite + React + Tailwind storefront themed for `{{StoreName}}`,
+  builds to `frontend/dist`
 - `backend/server.js` — Express app with `GET /api/items?q=`
+- `backend/data/catalog.json` — 30+ realistic `{{EntityPlural}}` (when using
+  local seed JSON)
 - `backend/index.js` — exports `api = onRequest(app)` (Cloud Functions 2nd Gen)
 - `firebase.json` — Functions source `backend`, Hosting public `frontend/dist`,
   `/api/**` rewrite to function `api`, SPA fallback to `/index.html`
@@ -40,7 +82,7 @@ with photos, prices, stock, and debounced search (~80% fewer wasted API calls).
 
 Complete these before the lab:
 
-1. Open the `course-1` Firebase project in the Firebase Console.
+1. Open the student's Firebase project in the Firebase Console.
 2. Upgrade from **Spark** to **Blaze** (Billing → Modify plan).
 3. Set GCP budget alerts at **$5 / $10 / $20** — see
    [Instructor Ops](../docs/course-details.md#-instructor-ops-student-access--billing-guardrails-setup-before-day-1).
@@ -48,7 +90,7 @@ Complete these before the lab:
 
    ```bash
    firebase login
-   firebase use --add   # select your project (for example course-1-14415)
+   firebase use --add   # select the student's own project
    ```
 
 5. Keep Functions inexpensive and bounded in `backend/index.js`:
@@ -60,28 +102,14 @@ Complete these before the lab:
    );
    ```
 
-## Project inputs
-
-Use the values in `PROJECT.md` when building today's plan and UI:
-
-- **Store name / tagline** → header branding, page title, empty states
-- **Currency / locale** → product price formatting
-- **Catalog focus** → default search hint, sample categories/filters
-- **Reference website** (optional) → use only as visual/UX inspiration for
-  layout, color feel, and typography; do not copy branding/content, and keep the
-  required Vite + React + Tailwind stack
-
-Keep the proof and acceptance criteria below intact; adapt names, labels, and
-sample values to the student's project.
-
 ## Schedule (90 min)
 
 | Time | Phase | What |
 | ---- | ----- | ---- |
-| 0–10 min | Kickoff | Blaze check, what changes vs Day 1, goal for today |
+| 0–10 min | Kickoff | Blaze check, instantiate template from `PROJECT.md`, confirm plan |
 | 10–60 min | Lab | Vite + React storefront + Express API on Functions + debounced search |
 | 60–70 min | Test & Deploy | Build frontend, test emulators, `firebase deploy --only functions,hosting` |
-| 70–90 min | Proof | Prove live API, redeploy Functions only, verify single debounced API call |
+| 70–90 min | Proof | Live API, Functions-only redeploy, single debounced call, domain relevance |
 
 ## Grading Readiness
 
@@ -92,42 +120,51 @@ sample values to the student's project.
 
 ## Lab
 
-Run terminal steps from `day-02/`. Build and deploy through **OpenCode Desktop**
-like Day 1.
+Run terminal steps from the project root. Build and deploy through OpenCode.
 
 ### 1. Confirm Firebase target
 
 ```bash
 firebase login
-firebase use --add   # select your project (for example course-1-14415)
+firebase use --add   # select the student's own project
 ```
 
 ### 2. Build the Vite + React storefront
 
-Prompt OpenCode Desktop:
+If a Day 1 storefront exists, port it; otherwise build fresh from
+`PROJECT.md` + `{{ReferenceWebsite}}` inspiration.
 
-> Port the Day 1 storefront UI from `day-01/public/index.html` into a Vite +
-> React + Tailwind app in `frontend/` with components, loading skeletons, product
-> thumbnails, and a 300ms debounced search.
+Prompt OpenCode:
+
+> Build a Vite + React + Tailwind app in `frontend/` for {{StoreName}}
+> ({{Tagline}}), using {{ReferenceWebsite}} only as visual/UX inspiration.
+> Show {{EntityPlural}} with thumbnail, title, price in {{CurrencyLocale}},
+> category, and availability. Add loading skeletons, dark mode persisted across
+> reloads, and a 300ms debounced search.
 
 Requirements:
 
 - Vite + React + Tailwind build to `frontend/dist`
 - Mobile-first layout (360–390px wide)
-- ApnaBazzar header, product cards with thumbnail, price, category, stock
-- Search input debounced by 300ms; render skeletons while loading
+- Header uses **{{StoreName}}** + **{{Tagline}}**
+- Cards show `{{EntityLabel}}` title, thumbnail, category, price formatted with
+  `{{CurrencyLocale}}`, and stock/availability
+- Search input debounced by 300ms; skeletons while loading
 - Dark mode toggle persists across reloads
 - No console errors
 
 ### 3. Create the Express API on Cloud Functions (2nd Gen)
 
-Prompt OpenCode Desktop:
+Prompt OpenCode:
 
-> Create `backend/server.js` and `backend/index.js`. `GET /api/items?q=` should
-> proxy `https://dummyjson.com/products` (and `/search?q=...` when `q` is
-> provided), returning only `{ id, title, price, category, thumbnail, stock }`.
-> Export the Express app as a 2nd-gen Firebase Function named `api` using
-> `onRequest` with `maxInstances: 2`, `memory: "256MiB"`, `minInstances: 0`.
+> Create `backend/server.js` and `backend/index.js`. `GET /api/items?q=` serves
+> 30+ {{EntityPlural}} for {{StoreName}} from {{CatalogSource}}, filtered by
+> query, returning `{ items, total, query }` where each item has exactly
+> `{ id, title, price, category, thumbnail, stock }`. If no API is configured,
+> create `backend/data/catalog.json` with 30+ realistic {{EntityPlural}} across
+> {{Categories}} (including matches for "{{SampleSearchTerm}}") and serve from
+> it. Export the Express app as the 2nd-gen Function `api` using `onRequest`
+> with `maxInstances: 2`, `memory: "256MiB"`, `minInstances: 0`.
 
 ### 4. Wire `firebase.json`
 
@@ -162,43 +199,51 @@ cd ..
 firebase emulators:start --only functions,hosting
 ```
 
-Open the Hosting emulator URL, search for `phone`, and verify skeletons,
-thumbnails, and results render with no console errors.
+Open the Hosting emulator URL, search for `{{SampleSearchTerm}}`, and verify
+skeletons, thumbnails, and project-domain results render with no console
+errors.
 
 ### 6. Deploy
 
-Use OpenCode Desktop:
+Use OpenCode:
 
 > Deploy Functions and Hosting with `firebase deploy --only functions,hosting`.
-> Give me the live Hosting URL and the live `/api/items?q=phone` URL, and show
-> any errors.
+> Give me the live Hosting URL and the live `/api/items?q={{SampleSearchTerm}}`
+> URL, and show any errors.
 
 Approve the command OpenCode runs, then open the live URL.
 
 ## Proof (30 min)
 
-1. Hit `/api/items?q=phone` on the live Hosting URL in Chrome and confirm clean
-   JSON products with `id`, `title`, `price`, `category`, `thumbnail`, `stock`.
-2. Edit an item or query in `backend/server.js`, redeploy Functions only:
+1. **Domain relevance:** Home shows only `{{EntityPlural}}` matching
+   `{{StoreName}}`'s catalog focus ({{Categories}}); no unrelated demo/placeholder
+   data appears.
+2. Hit `/api/items?q={{SampleSearchTerm}}` on the live Hosting URL in Chrome and
+   confirm clean JSON items with `id`, `title`, `price`, `category`, `thumbnail`,
+   `stock` relevant to `{{StoreName}}`.
+3. Edit an item or query in `backend/server.js` (or catalog data), redeploy
+   Functions only:
 
    ```bash
    firebase deploy --only functions
    ```
 
-   Refresh the phone/live UI and prove it updates **without touching `frontend/`**.
-3. Type "phone" in the live search while watching DevTools → Network: prove
-   **1** API call fires after the 300ms debounce instead of 5 per-keystroke calls.
-4. Open the live URL on a phone over cellular data and confirm products,
-   thumbnails, skeletons, search, and dark mode work.
+   Refresh the live UI and prove it updates **without touching `frontend/`**.
+4. Type "{{SampleSearchTerm}}" in the live search while watching DevTools →
+   Network: prove **1** API call fires after the 300ms debounce instead of 5
+   per-keystroke calls.
+5. Open the live URL on a phone over cellular data and confirm
+   `{{EntityPlural}}`, thumbnails, skeletons, search, and dark mode work.
 
 ## Acceptance checklist
 
-- [ ] `course-1` project upgraded to **Blaze** with budget alerts at $5/$10/$20
+- [ ] Template instantiated from `PROJECT.md`; plan includes Data & domain mapping
+- [ ] Student Firebase project upgraded to **Blaze** with budget alerts at $5/$10/$20
 - [ ] `frontend/` Vite + React + Tailwind app builds to `frontend/dist`
 - [ ] `backend/server.js` + `backend/index.js` export 2nd-gen Function `api`
 - [ ] `firebase.json` rewrites `/api/**` to `api` and SPA fallback to `/index.html`
-- [ ] Live `/api/items?q=phone` returns clean product JSON
-- [ ] UI shows thumbnails + loading skeletons
+- [ ] Live `/api/items?q={{SampleSearchTerm}}` returns relevant project-domain JSON
+- [ ] UI shows thumbnails + loading skeletons + domain-relevant `{{EntityPlural}}`
 - [ ] 300ms debounced search fires 1 API call per settled query
-- [ ] Editing `backend/server.js` + redeploying Functions updates live UI
+- [ ] Editing backend + redeploying Functions updates live UI
 - [ ] Live URL loads on a phone over cellular data with no console errors
