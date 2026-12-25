@@ -136,14 +136,19 @@ async function ensureProjectId(options) {
       return answer.trim();
     } finally {
       rl.close();
+      promptInput.pause?.();
     }
   };
   if (input.isTTY) return prompt(input, output);
   if (process.platform !== "win32" && existsSync("/dev/tty")) {
+    let ttyStream;
     try {
-      return await prompt(createReadStream("/dev/tty"), process.stderr);
+      ttyStream = createReadStream("/dev/tty");
+      return await prompt(ttyStream, process.stderr);
     } catch (error) {
       if (error?.message?.startsWith("No project ID")) throw error;
+    } finally {
+      ttyStream?.destroy();
     }
   }
   fail("Missing --project <PROJECT_ID> (or set FIREBASE_PROJECT_ID)");
