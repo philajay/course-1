@@ -5,6 +5,7 @@
 - Tagline: TBD
 - Currency/locale: TBD
 - Catalog focus: TBD
+- Reference website: TBD
 - Admin email: TBD
 
 ## Decisions

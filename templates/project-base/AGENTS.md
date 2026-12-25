@@ -10,8 +10,11 @@ for the day the user names.
 - Read `.course/current-day.json`, then read the guide file it points to
   (`.course/guides/day-NN.md`).
 - Read `PROJECT.md`. If it is still empty (identity fields are `TBD`), ask at
-  most 2–3 questions that are actually needed for today's guide, with sensible
-  defaults. Never ask about future-day details upfront; leave them `TBD`.
+  most 3 questions that are actually needed for today's guide, with sensible
+  defaults. Include the optional **reference website** for visual/UX
+  inspiration. Never ask about future-day details upfront; leave them `TBD`.
+  If the student provides a reference website, use it only for design/layout
+  inspiration (never copy branding/content, and never violate `STACK.md`).
 - Create/update `PROJECT.md` with the user's answers (identity, decisions, and
   durable notes). Record transient checkpoints in `.course/progress.json`.
 - Read prior `plans/day-*.md` as the project blueprint, then build a

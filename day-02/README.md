@@ -67,6 +67,9 @@ Use the values in `PROJECT.md` when building today's plan and UI:
 - **Store name / tagline** → header branding, page title, empty states
 - **Currency / locale** → product price formatting
 - **Catalog focus** → default search hint, sample categories/filters
+- **Reference website** (optional) → use only as visual/UX inspiration for
+  layout, color feel, and typography; do not copy branding/content, and keep the
+  required Vite + React + Tailwind stack
 
 Keep the proof and acceptance criteria below intact; adapt names, labels, and
 sample values to the student's project.
