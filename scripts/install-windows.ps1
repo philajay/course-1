@@ -3,6 +3,14 @@ $ErrorActionPreference = 'Stop'
 
 try {
     Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction SilentlyContinue
+    Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force -ErrorAction SilentlyContinue
+} catch {
+}
+
+try {
+    if ($PSCommandPath -and (Test-Path -LiteralPath $PSCommandPath)) {
+        Unblock-File -LiteralPath $PSCommandPath -ErrorAction SilentlyContinue
+    }
 } catch {
 }
 
