@@ -1,0 +1,35 @@
+{
+  "stack": "apnabazzar-v1",
+  "node": ">=20",
+  "packageManager": "npm",
+  "frontend": {
+    "framework": "vite-react",
+    "buildDir": "frontend/dist",
+    "requiredDeps": ["react", "react-dom"],
+    "requiredDevDeps": ["vite"]
+  },
+  "backend": {
+    "runtime": "nodejs20",
+    "sourceDir": "backend",
+    "requiredDeps": ["express", "firebase-functions"]
+  },
+  "hosting": {
+    "public": "frontend/dist",
+    "apiRewrite": "/api/**",
+    "apiFunction": "api"
+  },
+  "functions": {
+    "runtime": "nodejs20",
+    "maxInstances": 2,
+    "memory": "256MiB",
+    "minInstances": 0
+  },
+  "forbiddenDeps": [
+    "next",
+    "gatsby",
+    "nuxt",
+    "@sveltejs/kit",
+    "@remix-run/react",
+    "@remix-run/node"
+  ]
+}

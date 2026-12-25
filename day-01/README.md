@@ -90,8 +90,10 @@ Also open **OpenCode Desktop**, sign in, and confirm a model is selected.
 
 - Billing guardrails are in place — see
   [Instructor Ops](../docs/course-details.md#-instructor-ops-student-access--billing-guardrails-setup-before-day-1).
-- Day 1 only uses Firebase Hosting, so no Cloud Run, Cloud SQL, or billing account
-  is required yet.
+- Day 1 only uses Firebase Hosting, so no billing account is required yet.
+- **Before Day 2:** Upgrade the `course-1` Firebase project to the **Blaze plan**
+  (Spark blocks Cloud Functions deploys) and set budget alerts at $5 / $10 / $20.
+  Day 2 deploys the Express API as a 2nd-gen Cloud Function with `firebase deploy`.
 
 ## Schedule (90 min)
 

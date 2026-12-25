@@ -25,6 +25,7 @@ npm run dev
 | Day | Topic | Code | Deployment |
 | --- | ----- | ---- | ---------- |
 | 01  | Empty Folder → Live Global HTTPS App | [day-01](./day-01) | Firebase Hosting |
+| 02  | Day 2–3 combined: Vite + React Storefront → Live Express API + Debounced Search | [day-02](./day-02) | Firebase Hosting + Cloud Functions (2nd Gen) |
 
 ## Common docs
 

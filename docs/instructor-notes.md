@@ -2,6 +2,7 @@
 
 Notes for instructors to share before Day 1. Students need Git, Node.js,
 Firebase CLI, and OpenCode installed, plus an OpenCode subscription for the labs.
+Day 2 onward also requires the Firebase project on the **Blaze plan**.
 
 ## 1. Install Git, Node.js, and Firebase CLI
 
@@ -27,7 +28,9 @@ Use the installer script for the student's OS (run from the repo root):
 
 The scripts install Git, Node.js, and Firebase CLI, then print the installed
 versions. If a terminal was open during install, close and reopen it before
-running `firebase login`.
+running `firebase login`. Day 2's Functions deploy uses `firebase deploy`; later
+lessons that need `gcloud` (Pub/Sub emulator, Secret Manager) will cover
+installing it then.
 
 If Homebrew is missing on macOS, the script installs it (this prompts for the
 student's password). On Windows, `winget` comes from the Microsoft Store's
@@ -75,3 +78,16 @@ Pricing and model availability can change — confirm on
       project (`PROJECT_ID`)
 - [ ] Billing guardrails are in place — see
       [Instructor Ops](./course-details.md#-instructor-ops-student-access--billing-guardrails-setup-before-day-1)
+
+## 5. Before Day 2 — Upgrade each project to Blaze
+
+Day 2 deploys the Express API as a 2nd-gen Cloud Function and requires the
+**Blaze plan** (Spark blocks Functions deploys).
+
+- [ ] Every student's Firebase project is upgraded from Spark to Blaze.
+- [ ] Budget alerts are set at $5 / $10 / $20.
+- [ ] Every student can open the project in the Firebase Console and has
+      already run `firebase login`.
+- [ ] Remind students that Cloud Functions options will use
+      `maxInstances: 2` / `memory: "256MiB"` / `minInstances: 0` to keep costs
+      low.

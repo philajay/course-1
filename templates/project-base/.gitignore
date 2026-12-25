@@ -1,0 +1,12 @@
+node_modules/
+dist/
+frontend/dist/
+.firebase/
+.env
+.env.*
+!.env.example
+.firebaserc
+.course-cache/
+.course-manifest.json
+.DS_Store
+npm-debug.log*

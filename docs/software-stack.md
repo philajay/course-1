@@ -9,7 +9,8 @@ from this list; not every day touches every layer.
 
 ## Backend
 - Node + Express
-- Cloud Run
+- Cloud Functions for Firebase (2nd Gen, deployed with Firebase CLI)
+- Firebase Hosting rewrites `/api/**` to the Express function
 
 ## Database
 - Data Connect
@@ -17,11 +18,13 @@ from this list; not every day touches every layer.
 
 ## Serverless
 - Cloud Pub/Sub
-- Cloud Functions
+- Cloud Functions for Firebase (2nd Gen event workers)
 
 ## Tooling
 - Firebase Auth
 - Playwright
 - GitHub Actions
 
-One stack, built up one week at a time — every layer deployed live.
+The Firebase project must be on the **Blaze plan** from Day 2 onward (required
+for Cloud Functions deploys). One stack, built up one week at a time — every
+layer deployed live.

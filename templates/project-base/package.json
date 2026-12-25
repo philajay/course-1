@@ -1,0 +1,12 @@
+{
+  "name": "apnabazzar",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "stack:check": "node scripts/check-stack.mjs",
+    "stack:detect": "node scripts/check-stack.mjs --detect",
+    "course:update": "node scripts/update-course.mjs"
+  }
+}
