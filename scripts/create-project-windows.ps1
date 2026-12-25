@@ -15,41 +15,173 @@ function Fail($Message) {
     throw $Message
 }
 
-$nodeCmd = (Get-Command node.exe -ErrorAction SilentlyContinue)
-if (-not $nodeCmd) {
-    $nodeCmd = (Get-Command node -ErrorAction SilentlyContinue)
-}
-if (-not $nodeCmd) {
-    Fail "Node.js was not found. Run scripts\install-windows.ps1 first, then re-run this script."
-}
+$Target = ""
+$ProjectId = if ($env:FIREBASE_PROJECT_ID) { $env:FIREBASE_PROJECT_ID } else { "" }
+$NoFirebase = $false
+$Force = $false
 
-$repoRoot = $null
+for ($i = 0; $i -lt $args.Count; $i++) {
+    $arg = [string]$args[$i]
+    switch -Regex ($arg) {
+        '^--project$' {
+            if ($i + 1 -ge $args.Count) { Fail "--project requires a PROJECT_ID" }
+            $i++
+            $ProjectId = [string]$args[$i]
+        }
+        '^--project=(.+)$' {
+            $ProjectId = $Matches[1]
+        }
+        '^--no-firebase$' {
+            $NoFirebase = $true
+        }
+        '^--force$' {
+            $Force = $true
+        }
+        '^(-h|--help)$' {
+            Write-Host "Usage: create-project-windows.ps1 [target-folder] [--project <PROJECT_ID>] [--no-firebase] [--force]"
+            exit 0
+        }
+        '^-' {
+            Fail "Unknown option: $arg"
+        }
+        default {
+            if ($Target) { Fail "Unexpected argument: $arg" }
+            $Target = $arg
+        }
+    }
+}
+if (-not $Target) { $Target = "course-project" }
+
 $tmpRoot = $null
 $scriptDir = $null
-if ($PSScriptRoot) {
-    $scriptDir = $PSScriptRoot
-}
+if ($PSScriptRoot) { $scriptDir = $PSScriptRoot }
 
-if ($scriptDir -and
-    (Test-Path (Join-Path $scriptDir 'create-project.mjs')) -and
-    (Test-Path (Join-Path $scriptDir '..\templates\project-base'))) {
-    $repoRoot = Split-Path -Parent $scriptDir
+if ($scriptDir -and (Test-Path (Join-Path $scriptDir '..\templates\project-base'))) {
+    $templateDir = (Resolve-Path (Join-Path $scriptDir '..\templates\project-base')).Path
 } else {
     Write-Step "Fetching course templates from GitHub"
+    if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+        Fail "git was not found. Run scripts\install-windows.ps1 first."
+    }
     $tmpRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("course-1-" + [guid]::NewGuid().ToString("N"))
     & git clone --depth 1 https://github.com/philajay/course-1.git (Join-Path $tmpRoot 'course-1') | Out-Null
-    if ($LASTEXITCODE -ne 0) {
-        Fail "Could not clone https://github.com/philajay/course-1.git"
+    if ($LASTEXITCODE -ne 0) { Fail "Could not clone https://github.com/philajay/course-1.git" }
+    $templateDir = Join-Path $tmpRoot 'course-1\templates\project-base'
+}
+
+function Copy-Missing($srcRoot, $dstRoot) {
+    if (-not (Test-Path $dstRoot)) {
+        New-Item -ItemType Directory -Force -Path $dstRoot | Out-Null
     }
-    $repoRoot = Join-Path $tmpRoot 'course-1'
+    $count = 0
+    Get-ChildItem -LiteralPath $srcRoot -Force | ForEach-Object {
+        $src = $_.FullName
+        $dst = Join-Path $dstRoot $_.Name
+        if ($_.PSIsContainer) {
+            $count += Copy-Missing $src $dst
+        } elseif (-not (Test-Path $dst)) {
+            Copy-Item -LiteralPath $src -Destination $dst -Force
+            $count += 1
+        }
+    }
+    return $count
 }
 
 try {
-    $scriptPath = Join-Path $repoRoot 'scripts\create-project.mjs'
-    & $nodeCmd.Source $scriptPath @args
-    if ($LASTEXITCODE -ne 0) {
-        exit $LASTEXITCODE
+    if (Test-Path $Target) {
+        if (-not (Test-Path $Target -PathType Container)) {
+            Fail "Target exists and is not a directory: $Target"
+        }
+        $existing = Get-ChildItem -LiteralPath $Target -Force
+        if ($existing.Count -gt 0) {
+            $mode = "adopt"
+            if (-not $Force) {
+                if ((Test-Path (Join-Path $Target 'next.config.js')) -or
+                    (Test-Path (Join-Path $Target 'next.config.mjs')) -or
+                    (Test-Path (Join-Path $Target 'next.config.ts'))) {
+                    Fail "Existing project uses Next.js; migrate it to Vite + React before copying stack files (or pass --force)."
+                }
+                $pkgPath = Join-Path $Target 'package.json'
+                if ((Test-Path $pkgPath) -and ((Get-Content -Raw $pkgPath) -match '"next"\s*:')) {
+                    Fail "Existing package.json includes Next.js; migrate it to Vite + React before copying stack files (or pass --force)."
+                }
+            }
+        } else {
+            $mode = "new"
+        }
+    } else {
+        $mode = "new"
     }
+
+    if ($mode -eq "new") {
+        New-Item -ItemType Directory -Force -Path $Target | Out-Null
+        Copy-Missing $templateDir $Target | Out-Null
+        Write-Host "Created project: $Target"
+        Write-Host "Copied stack files (AGENTS.md, STACK.md, stack.json, opencode.json, .opencode, scripts)."
+    } else {
+        $copied = Copy-Missing $templateDir $Target
+        Write-Host "Adopted existing project: $Target"
+        Write-Host "Copied $copied missing file(s); existing files were not overwritten."
+    }
+
+    if ($NoFirebase) {
+        Write-Host "Skipped Firebase init (--no-firebase)."
+    } else {
+        $firebaseCmd = Get-Command firebase.cmd -ErrorAction SilentlyContinue
+        if (-not $firebaseCmd) { $firebaseCmd = Get-Command firebase -ErrorAction SilentlyContinue }
+        if (-not $firebaseCmd) {
+            Fail "Firebase CLI not found. Run scripts\install-windows.ps1 first."
+        }
+        $firebase = $firebaseCmd.Source
+
+        if (-not $ProjectId) {
+            $ProjectId = Read-Host "Firebase project ID"
+        }
+        if (-not $ProjectId) { Fail "No project ID provided" }
+
+        & $firebase projects:list --json 2>$null | Out-Null
+        $projectsJson = (& $firebase projects:list --json 2>$null) -join "`n"
+        if (-not $projectsJson) {
+            Write-Step "Firebase login required"
+            & $firebase login
+            $projectsJson = (& $firebase projects:list --json 2>$null) -join "`n"
+        }
+        if (-not $projectsJson) { Fail "Could not list Firebase projects. Run firebase login and retry." }
+
+        try {
+            $parsed = $projectsJson | ConvertFrom-Json
+            $ids = @($parsed.result | ForEach-Object { $_.projectId })
+        } catch {
+            Fail "Could not parse Firebase project list."
+        }
+        if ($ids -notcontains $ProjectId) {
+            Fail "Firebase project `"$ProjectId`" is not accessible for this account."
+        }
+
+        $firebaserc = Join-Path $Target '.firebaserc'
+        $writeRc = $true
+        if ((Test-Path $firebaserc) -and (-not $Force)) {
+            try {
+                $currentId = (Get-Content -Raw $firebaserc | ConvertFrom-Json).projects.default
+                if ($currentId -and $currentId -ne $ProjectId) {
+                    Write-Host "WARN: existing .firebaserc stays bound to `"$currentId`" (pass --force to replace)" -ForegroundColor Yellow
+                    $writeRc = $false
+                }
+            } catch {
+            }
+        }
+        if ($writeRc) {
+            $json = @{ projects = @{ default = $ProjectId } } | ConvertTo-Json -Depth 5
+            Set-Content -LiteralPath $firebaserc -Value $json -Encoding UTF8
+            Write-Host "Firebase project bound: $ProjectId"
+        }
+    }
+
+    Write-Host ""
+    Write-Host "Next steps:" -ForegroundColor Green
+    Write-Host "  cd $Target"
+    Write-Host "  npm run stack:check"
+    Write-Host "  open the project in OpenCode (AGENTS.md + STACK.md load automatically)"
 } finally {
     if ($tmpRoot -and (Test-Path $tmpRoot)) {
         Remove-Item -Recurse -Force $tmpRoot -ErrorAction SilentlyContinue
