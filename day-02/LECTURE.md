@@ -63,7 +63,78 @@ flowchart LR
 
 ---
 
-## 3. What We Are Building Today
+## 3. The Problem: Why a Static Page Is Not Enough
+
+Meet the owner of **Tours and Travels**. On Day 1, you made a nice-looking static
+page. Everything is already written into that page: tour names, prices, photo
+links, categories.
+
+Now imagine the first week of real business:
+
+- A tour price changes.
+- Two tours sell out; one gets new seats.
+- The owner adds 20 new tours.
+- A customer wants to search for **“bali”**.
+
+With a static page, every one of those needs creates a problem:
+
+1. **Every catalog change needs a developer and a redeploy.** To change a price,
+   someone edits the page code, rebuilds, and deploys again. The business owner
+   cannot simply update their catalog.
+2. **The page gets heavy.** If all 30+ tours must be inside the page, every
+   visitor downloads all of them. With hundreds of tours, phones would slow
+   down.
+3. **Search is limited to what was baked into the page.** Every visitor would
+   download the entire catalog just to search a few items.
+4. **Different devices can drift.** A phone, a laptop, and a second page can
+   hold different stale copies. There is no single live source of truth.
+5. **Some jobs need privacy and safety.** Passwords, admin actions, and price
+   calculations should not happen in code that anyone can read in the browser.
+
+**Pause and think:** if a price changes 5 times today, what *should* happen?
+Ideally, someone updates **one catalog entry once**, and the next visitor sees
+the new price — without rebuilding the page.
+
+We need a helper that sits between the page and the catalog. The page should be
+able to **ask for exactly what it needs**, and the helper fetches/searches the
+real catalog and answers. That helper is an **API**.
+
+```mermaid
+flowchart LR
+    subgraph Old["Without an API: static page"]
+        A["Catalog data written<br/>inside the page"] --> B["Change a price?<br/>edit page → rebuild → deploy"]
+        A --> C["30+ items?<br/>whole catalog in every page load"]
+    end
+
+    Old --> P["Problem:<br/>slow changes, heavy pages,<br/>stale copies on different devices"]
+    P --> S["Solution:<br/>a live API between the page and the catalog"]
+    S --> R["Page asks:<br/>GET /api/items?q=bali<br/>and gets only matching tours"]
+    S --> T["Catalog changes without<br/>rewriting the page"]
+```
+
+**Why an API is the right solution:**
+
+- **One doorway:** the page asks `/api/items?q=bali`; it does not need to know
+  where or how the catalog is stored.
+- **Only what is needed:** the backend filters the catalog and returns just the
+  matching items as clean JSON, so the page stays small and fast.
+- **Separate jobs:** the frontend handles what people see; the backend handles
+  data and rules. You can change the catalog source later without rebuilding the
+  whole page.
+- **One source for everyone:** phones, laptops, and future features all ask the
+  same API and see the same data.
+- **Safer:** the backend can keep secrets/credentials private and validate
+  actions; the browser only receives safe results.
+- **Ready for later days:** cart, checkout, login, and admin features all build
+  on this same API idea.
+
+In Day 02, we make this real with one endpoint:
+`GET /api/items?q=<search term>`. Later days replace the sample catalog with a
+real database, but the page still asks the same kind of API.
+
+---
+
+## 4. What We Are Building Today
 
 On Day 1 you made a single static page: it looked nice, but everything was
 already written into the page.
@@ -100,7 +171,7 @@ different address (which avoids a common browser security issue called CORS).
 
 ---
 
-## 4. Your Project Is the Blueprint
+## 5. Your Project Is the Blueprint
 
 Every project is different. The Day 02 guide is a **template**, not a fixed
 e-commerce recipe.
@@ -133,7 +204,7 @@ meaning follows your project:
 
 ---
 
-## 5. Piece 1: Vite + React + Tailwind (The Frontend)
+## 6. Piece 1: Vite + React + Tailwind (The Frontend)
 
 Think of building a page with LEGO blocks:
 
@@ -154,7 +225,7 @@ The browser only ever receives the **built** files, never your raw source code.
 
 ---
 
-## 6. Piece 2: Express API and Search (The Waiter)
+## 7. Piece 2: Express API and Search (The Waiter)
 
 When a visitor types a search word, the frontend asks the backend:
 
@@ -188,7 +259,7 @@ run this code.” The code is written once and reused for every search.
 
 ---
 
-## 7. Debounce: Wait for the Typing to Pause
+## 8. Debounce: Wait for the Typing to Pause
 
 Imagine the waiter ran to the kitchen after every single letter you typed.
 
@@ -224,7 +295,7 @@ and see **one** request instead of one per keystroke.
 
 ---
 
-## 8. Piece 3: Firebase Hosting + Cloud Functions
+## 9. Piece 3: Firebase Hosting + Cloud Functions
 
 - **Firebase Hosting** stores and serves your frontend files at a public HTTPS
   address, like `https://your-project.web.app`.
@@ -258,7 +329,7 @@ and scales to 0 when idle.
 
 ---
 
-## 9. Where Do the Items Come From?
+## 10. Where Do the Items Come From?
 
 You have two choices in `PROJECT.md`:
 
@@ -282,7 +353,7 @@ phones.
 
 ---
 
-## 10. Replicating the Reference Website’s UI
+## 11. Replicating the Reference Website’s UI
 
 If `PROJECT.md` has a reference website, we use it as a **design blueprint**.
 
@@ -310,7 +381,7 @@ npx playwright install chromium
 
 ---
 
-## 11. Build, Deploy, and Prove It Works
+## 12. Build, Deploy, and Prove It Works
 
 ```mermaid
 flowchart LR
@@ -331,7 +402,7 @@ The proof is the important part — we do not just trust that deploy worked:
 
 ---
 
-## 12. What the Agent Does vs What You Do
+## 13. What the Agent Does vs What You Do
 
 ```mermaid
 flowchart TD
@@ -352,10 +423,11 @@ proof checks so we know everything truly works.
 
 ---
 
-## 13. Mini-Check: Can You Explain These?
+## 14. Mini-Check: Can You Explain These?
 
 After reading, try saying each in one sentence without looking:
 
+- [ ] Why a static page cannot easily handle a live catalog + search
 - [ ] Frontend vs backend
 - [ ] What an API request and response are
 - [ ] What `?q=bali` means
