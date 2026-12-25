@@ -164,5 +164,6 @@ fi
 
 printf '\nNext steps:\n'
 printf '  cd %s\n' "$TARGET"
+printf '  Read the Day 2 guide: https://github.com/philajay/course-1/blob/main/day-02/README.md\n'
 printf '  npm run stack:check\n'
 printf '  open the project in OpenCode (AGENTS.md + STACK.md load automatically)\n'

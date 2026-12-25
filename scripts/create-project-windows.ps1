@@ -180,6 +180,7 @@ try {
     Write-Host ""
     Write-Host "Next steps:" -ForegroundColor Green
     Write-Host "  cd $Target"
+    Write-Host "  Read the Day 2 guide: https://github.com/philajay/course-1/blob/main/day-02/README.md"
     Write-Host "  npm run stack:check"
     Write-Host "  open the project in OpenCode (AGENTS.md + STACK.md load automatically)"
 } finally {

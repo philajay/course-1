@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "instructions": ["AGENTS.md", "STACK.md"],
+  "instructions": ["README.md", "AGENTS.md", "STACK.md"],
   "agent": {
     "stack-guardian": {
       "description": "Audits changes against STACK.md and stack.json.",

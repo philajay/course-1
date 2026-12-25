@@ -1,7 +1,8 @@
 # AGENTS.md
 
 You are working in an ApnaBazzar course project. Read `STACK.md` and `stack.json`
-before editing.
+before editing. Daily lab instructions live in the reference repo; see the links
+in `README.md`.
 
 ## Rules
 - Keep the stack in `STACK.md` / `stack.json` consistent. Do not add Next.js,
