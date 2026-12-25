@@ -22,6 +22,9 @@ that day in `PROJECT.md` (asking at most 3 questions the first time, including
 an optional reference website for design inspiration), and
 generates a project-specific plan at `plans/day-NN.md` (committed as the
 project's evolving blueprint).
+For UI days, the agent analyzes the reference website (using Playwright, installed
+if missing) and records the design blueprint in `design/UI_REFERENCE.md`; you can
+also run `/design` to refresh it.
 It then guides you through that plan — lab, proof, and acceptance checklist —
 adapting generic guide steps to your project's values while keeping the
 required outcomes intact.

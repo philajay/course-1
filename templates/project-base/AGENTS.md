@@ -11,11 +11,12 @@ for the day the user names.
   (`.course/guides/day-NN.md`).
 - Read `PROJECT.md`. If identity/catalog fields are still `TBD`, ask at most 3
   questions that are actually needed for today's guide, with sensible defaults.
-  Include the optional **reference website** for visual/UX inspiration and the
+  Include the optional **reference website** for UI replication and the
   catalog entity/source/sample search term when relevant. Never ask about
   future-day details upfront; leave them `TBD`. If the student provides a
-  reference website, use it only for design/layout inspiration (never copy
-  branding/content, and never violate `STACK.md`).
+  reference website, use it to inspect and replicate the UI layout/visual
+  system as described below (never copy third-party logos/trademarks/content,
+  and never violate `STACK.md`).
 - Create/update `PROJECT.md` with the user's answers (identity, decisions, and
   durable notes). Record transient checkpoints in `.course/progress.json`.
 - Read prior `plans/day-*.md` as the project blueprint, then build a
@@ -41,6 +42,29 @@ for the day the user names.
   durable decisions in `PROJECT.md`.
 - Do not assume a fixed day; always load the day the user specifies.
 - Keep the stack consistent with `STACK.md` / `stack.json`.
+
+## Reference website UI replication
+When `PROJECT.md` has a **Reference website** and a task involves UI:
+
+1. Read `design/UI_REFERENCE.md`. If it is empty/TBD, analyze the reference site
+   first using Playwright (mobile 390×844 and desktop 1440×900) and save local
+   screenshots under `.course/design/` (gitignored). If Playwright/Chromium is
+   missing, install it in the project root:
+   ```bash
+   npm install
+   npx playwright install chromium   # or: npm run playwright:install
+   ```
+   If the site blocks automation, use webfetch or ask the user for screenshots.
+2. Fill `design/UI_REFERENCE.md` with layout structure, color palette, typography,
+   spacing/radius/shadows, components, interactive states, and responsive notes.
+   Show the design mapping to the user before implementing when unsure.
+3. Replicate the reference's layout, hierarchy, spacing, component composition,
+   and interaction feel using the project's own name/copy/data/assets. Never copy
+   third-party logos, trademarks, texts, or copyrighted images verbatim; keep the
+   locked stack.
+4. Implement shared design tokens in Tailwind/CSS and capture local screenshots
+   to compare side-by-side with the reference on mobile + desktop. Add a
+   **Design reference mapping** + fidelity check to the day plan.
 
 ## Rules
 - Keep the stack in `STACK.md` / `stack.json` consistent. Do not add Next.js,

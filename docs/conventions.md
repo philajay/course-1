@@ -46,3 +46,8 @@ Each day's README should include:
    must not hardcode one project's domain/sample data; they should define
    domain-neutral contracts, optional recipes, and a domain-relevance proof
    requirement.
+6. **UI reference / design** — when a reference website is present, guides must
+   instruct the agent to inspect it (Playwright; install if missing), record the
+   design blueprint in `design/UI_REFERENCE.md`, replicate layout/UX with the
+   project's own branding/content, and verify visual fidelity on mobile +
+   desktop.

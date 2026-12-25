@@ -9,4 +9,6 @@ repo as the project's evolving blueprint.
 - Every plan must include a **Data & domain mapping** section (entity, data
   source, categories, sample search term, images) and a **Domain relevance**
   proof/acceptance check so generic sample data never leaks into the project.
+- UI plans must include a **Design reference mapping** section from
+  `design/UI_REFERENCE.md` and a mobile + desktop visual fidelity check.
 - Do not edit the downloaded guide in `.course/guides/`; edit the plan instead.

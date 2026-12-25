@@ -10,7 +10,7 @@ The user requested course day: $ARGUMENTS
 2. Read `.course/current-day.json`, then read the guide file it points to.
 3. Read `PROJECT.md`. If identity/catalog fields are `TBD`, ask at most 3
    questions needed for today's guide (with defaults), including the optional
-   reference website for visual/UX inspiration and the catalog
+   reference website for UI replication and the catalog
    entity/source/sample search term when relevant. Fill in only those details;
    never ask about future-day details now.
 4. Append durable answers/decisions to `PROJECT.md`; track checkpoints in
@@ -24,8 +24,12 @@ The user requested course day: $ARGUMENTS
    mapping** section and a **Domain relevance** proof/acceptance check. Do not
    modify the downloaded guide itself. Plans are committed and kept as the
    project blueprint.
-6. Show the plan to the user for approval, then guide them through it
+6. If today's guide involves UI and `PROJECT.md` has a reference website, follow
+   the **Reference website UI replication** workflow in `AGENTS.md`
+   (`design/UI_REFERENCE.md`, Playwright capture/install if missing) and add a
+   **Design reference mapping** + fidelity check to the plan.
+7. Show the plan to the user for approval, then guide them through it
    step-by-step (prerequisites, lab, test, deploy, proof, checklist). Keep the
    guide's proof/acceptance criteria intact. Confirm each checkpoint and update
    the plan + progress as you go.
-7. Keep the stack consistent with `STACK.md` / `stack.json`.
+8. Keep the stack consistent with `STACK.md` / `stack.json`.

@@ -16,9 +16,12 @@
    for today (with defaults) and update `PROJECT.md` first. Never ask future-day
    details.
 2. Fill the placeholder table below.
-3. Write the personalized plan to `plans/day-02.md` including a **Data & domain
-   mapping** section and a **Domain relevance** verification step.
-4. Walk the user through the personalized plan step-by-step.
+3. If `{{ReferenceWebsite}}` is set, inspect it (Playwright mobile + desktop; see
+   Lab step 2) and fill `design/UI_REFERENCE.md` before implementing UI.
+4. Write the personalized plan to `plans/day-02.md` including a **Data & domain
+   mapping** section, a **Design reference mapping** section, and **Domain
+   relevance** + **visual fidelity** verification steps.
+5. Walk the user through the personalized plan step-by-step.
 
 | Placeholder | Meaning | Source |
 | --- | --- | --- |
@@ -29,7 +32,7 @@
 | `{{CatalogSource}}` | `local seed JSON` or `external API` (API name/URL) | `PROJECT.md` Catalog |
 | `{{Categories}}` | 3+ realistic categories for this project | `PROJECT.md` Catalog |
 | `{{SampleSearchTerm}}` | A real project-domain search term (e.g. `bali`, `adventure`, `headphones`) | `PROJECT.md` Catalog |
-| `{{ReferenceWebsite}}` | Optional visual/UX inspiration URL | `PROJECT.md` Identity |
+| `{{ReferenceWebsite}}` | Reference website to inspect and replicate UI layout/visual system | `PROJECT.md` Identity |
 
 **Domain rules**
 - Never keep placeholder/demo data that contradicts the project's catalog
@@ -41,8 +44,13 @@
 - Keep the API item contract stable: `{ id, title, price, category, thumbnail,
   stock }`, interpreted as domain slots (name/title, price, category/theme,
   image, availability/stock).
-- Reference website is for layout/color/typography inspiration only; never copy
-  branding or content, and never change the locked stack.
+- Reference website: inspect it and replicate its layout/visual system using
+  project-owned branding/content. Never copy third-party logos/trademarks/
+  images/text verbatim, and never change the locked stack.
+- Playwright: the project declares `playwright` as a dev dependency. If
+  Playwright or Chromium is missing, install it in the project root before
+  capturing the reference: `npm install` then `npx playwright install chromium`
+  (or `npm run playwright:install`).
 
 ## Goal
 
@@ -129,18 +137,37 @@ firebase login
 firebase use --add   # select the student's own project
 ```
 
-### 2. Build the Vite + React storefront
+### 2. Analyze the reference website (if provided)
 
-If a Day 1 storefront exists, port it; otherwise build fresh from
-`PROJECT.md` + `{{ReferenceWebsite}}` inspiration.
+If `{{ReferenceWebsite}}` is set, capture and analyze it before coding UI:
+
+1. If needed, install Playwright in the project root:
+   ```bash
+   npm install
+   npx playwright install chromium   # or: npm run playwright:install
+   ```
+2. Capture the reference at mobile `390×844` and desktop `1440×900` into
+   `.course/design/` (local, gitignored). If automation is blocked, use webfetch
+   or ask the user for screenshots.
+3. Fill `design/UI_REFERENCE.md`: layout structure, colors, typography,
+   spacing/radius/shadows, components, states, responsive behavior, and
+   replicate-vs-adapt notes.
+4. Confirm the design mapping with the user before implementing.
+
+### 3. Build the Vite + React storefront
+
+If a Day 1 storefront exists, port it; otherwise build fresh. Use
+`design/UI_REFERENCE.md` to replicate the reference's layout and visual system
+with **{{StoreName}}**'s own branding/content.
 
 Prompt OpenCode:
 
 > Build a Vite + React + Tailwind app in `frontend/` for {{StoreName}}
-> ({{Tagline}}), using {{ReferenceWebsite}} only as visual/UX inspiration.
-> Show {{EntityPlural}} with thumbnail, title, price in {{CurrencyLocale}},
-> category, and availability. Add loading skeletons, dark mode persisted across
-> reloads, and a 300ms debounced search.
+> ({{Tagline}}), replicating the layout/visual system documented in
+> `design/UI_REFERENCE.md` (from {{ReferenceWebsite}}) with our own branding and
+> content. Show {{EntityPlural}} with thumbnail, title, price in
+> {{CurrencyLocale}}, category, and availability. Add loading skeletons, dark
+> mode persisted across reloads, and a 300ms debounced search.
 
 Requirements:
 
@@ -153,7 +180,7 @@ Requirements:
 - Dark mode toggle persists across reloads
 - No console errors
 
-### 3. Create the Express API on Cloud Functions (2nd Gen)
+### 4. Create the Express API on Cloud Functions (2nd Gen)
 
 Prompt OpenCode:
 
@@ -166,7 +193,7 @@ Prompt OpenCode:
 > it. Export the Express app as the 2nd-gen Function `api` using `onRequest`
 > with `maxInstances: 2`, `memory: "256MiB"`, `minInstances: 0`.
 
-### 4. Wire `firebase.json`
+### 5. Wire `firebase.json`
 
 Hosting rewrites `/api/**` to the `api` function (before the SPA fallback):
 
@@ -187,7 +214,7 @@ Hosting rewrites `/api/**` to the `api` function (before the SPA fallback):
 }
 ```
 
-### 5. Test locally
+### 6. Test locally
 
 ```bash
 cd frontend
@@ -203,7 +230,7 @@ Open the Hosting emulator URL, search for `{{SampleSearchTerm}}`, and verify
 skeletons, thumbnails, and project-domain results render with no console
 errors.
 
-### 6. Deploy
+### 7. Deploy
 
 Use OpenCode:
 
@@ -234,16 +261,22 @@ Approve the command OpenCode runs, then open the live URL.
    per-keystroke calls.
 5. Open the live URL on a phone over cellular data and confirm
    `{{EntityPlural}}`, thumbnails, skeletons, search, and dark mode work.
+6. **Visual fidelity:** compare local mobile + desktop screenshots with the
+   reference site; confirm layout/hierarchy/components mirror
+   `design/UI_REFERENCE.md`, with project-owned branding/content only.
 
 ## Acceptance checklist
 
-- [ ] Template instantiated from `PROJECT.md`; plan includes Data & domain mapping
+- [ ] Template instantiated from `PROJECT.md`; plan includes Data & domain mapping and Design reference mapping
+- [ ] Reference website analyzed into `design/UI_REFERENCE.md` (Playwright installed if needed)
 - [ ] Student Firebase project upgraded to **Blaze** with budget alerts at $5/$10/$20
 - [ ] `frontend/` Vite + React + Tailwind app builds to `frontend/dist`
 - [ ] `backend/server.js` + `backend/index.js` export 2nd-gen Function `api`
 - [ ] `firebase.json` rewrites `/api/**` to `api` and SPA fallback to `/index.html`
 - [ ] Live `/api/items?q={{SampleSearchTerm}}` returns relevant project-domain JSON
 - [ ] UI shows thumbnails + loading skeletons + domain-relevant `{{EntityPlural}}`
+- [ ] UI layout/visual fidelity matches the reference blueprint on mobile + desktop
+- [ ] No third-party logos/trademarks/content copied
 - [ ] 300ms debounced search fires 1 API call per settled query
 - [ ] Editing backend + redeploying Functions updates live UI
 - [ ] Live URL loads on a phone over cellular data with no console errors
