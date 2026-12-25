@@ -180,9 +180,9 @@ try {
     Write-Host ""
     Write-Host "Next steps:" -ForegroundColor Green
     Write-Host "  cd $Target"
-    Write-Host "  Read the Day 2 guide: https://github.com/philajay/course-1/blob/main/day-02/README.md"
     Write-Host "  npm run stack:check"
-    Write-Host "  open the project in OpenCode (AGENTS.md + STACK.md load automatically)"
+    Write-Host '  open the project in OpenCode, then say: "Start day 02"'
+    Write-Host "  (or run: node scripts/load-day.mjs 02 to download that day guide)"
 } finally {
     if ($tmpRoot -and (Test-Path $tmpRoot)) {
         Remove-Item -Recurse -Force $tmpRoot -ErrorAction SilentlyContinue

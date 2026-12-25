@@ -1,8 +1,19 @@
 # AGENTS.md
 
 You are working in an ApnaBazzar course project. Read `STACK.md` and `stack.json`
-before editing. Daily lab instructions live in the reference repo; see the links
-in `README.md`.
+before editing. Course guides are **not hardcoded** — they are loaded on demand
+for the day the user names.
+
+## Guiding the user through a day
+- When the user says a day (for example "start day 2", "today is day 4", or
+  "load day 12"), run `node scripts/load-day.mjs <day>`.
+- Read `.course/current-day.json`, then read the guide file it points to
+  (`.course/guides/day-NN.md`).
+- Walk the user through that guide step-by-step: prerequisites, lab, local test,
+  deploy, proof, and acceptance checklist.
+- Do not assume a fixed day; always load the day the user specifies.
+- Do not skip proof steps; confirm each checkpoint before moving on.
+- Keep the stack consistent with `STACK.md` / `stack.json`.
 
 ## Rules
 - Keep the stack in `STACK.md` / `stack.json` consistent. Do not add Next.js,

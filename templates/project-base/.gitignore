@@ -6,6 +6,7 @@ frontend/dist/
 .env.*
 !.env.example
 .firebaserc
+.course/
 .course-cache/
 .course-manifest.json
 .DS_Store

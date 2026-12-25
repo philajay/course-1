@@ -2,14 +2,26 @@
 
 This is your ApnaBazzar course project. Build and deploy from this folder.
 
-## Start here — today's guide
+## Start here — load your day's guide
 
-- **Current lab (Day 2, combined Day 2–3):**
-  https://github.com/philajay/course-1/blob/main/day-02/README.md
+Today's guide is not hardcoded. Tell OpenCode the day you are on:
+
+```text
+Start day 2
+```
+
+Or run:
+
+```bash
+node scripts/load-day.mjs 2
+```
+
+The agent downloads `day-NN/README.md` into `.course/guides/day-NN.md`, records
+it in `.course/current-day.json`, and guides you through the lab, proof, and
+acceptance checklist.
+
 - **All days / syllabus:**
   https://github.com/philajay/course-1#syllabus
-
-Read the day guide before starting each session.
 
 ## Project stack
 

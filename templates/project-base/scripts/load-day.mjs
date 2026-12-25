@@ -1,0 +1,57 @@
+#!/usr/bin/env node
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const rawArg = process.argv.slice(2).find((arg) => !arg.startsWith("-"));
+if (!rawArg) {
+  console.error("Usage: node scripts/load-day.mjs <day>");
+  console.error("Example: node scripts/load-day.mjs 2");
+  process.exit(1);
+}
+const match = rawArg.replace(/^day[-_ ]?/i, "").trim().match(/^\d+$/);
+if (!match) {
+  console.error(`Invalid day: ${rawArg}`);
+  process.exit(1);
+}
+const dayNumber = Number(rawArg.replace(/^day[-_ ]?/i, "").trim());
+const day = String(dayNumber).padStart(2, "0");
+const base = (
+  process.env.COURSE_GUIDE_BASE ||
+  "https://raw.githubusercontent.com/philajay/course-1/main"
+).replace(/\/$/, "");
+const url = `${base}/day-${day}/README.md`;
+
+const response = await fetch(url);
+if (!response.ok) {
+  console.error(`Could not fetch day ${day} guide (${response.status}): ${url}`);
+  process.exit(1);
+}
+let guide = await response.text();
+guide = guide.replace(
+  /\]\(\.\.\/docs\//g,
+  "](https://github.com/philajay/course-1/blob/main/docs/"
+);
+
+const guidesDir = join(root, ".course", "guides");
+mkdirSync(guidesDir, { recursive: true });
+const guidePath = join(guidesDir, `day-${day}.md`);
+writeFileSync(guidePath, guide);
+
+const statePath = join(root, ".course", "current-day.json");
+let state = {};
+if (existsSync(statePath)) {
+  try {
+    state = JSON.parse(readFileSync(statePath, "utf8"));
+  } catch {
+    state = {};
+  }
+}
+state.day = day;
+state.guide = `.course/guides/day-${day}.md`;
+state.source = url;
+writeFileSync(statePath, JSON.stringify(state, null, 2) + "\n");
+
+console.log(`Loaded day ${day} guide: .course/guides/day-${day}.md`);
+console.log(`Current day set to ${day}. Ask OpenCode to guide you through it.`);

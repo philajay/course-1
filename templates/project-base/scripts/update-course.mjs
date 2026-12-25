@@ -14,7 +14,9 @@ const managed = [
   "opencode.json",
   ".opencode/agent/stack-guardian.md",
   ".opencode/command/copy-stack.md",
+  ".opencode/command/day.md",
   "scripts/check-stack.mjs",
+  "scripts/load-day.mjs",
   "scripts/update-course.mjs",
 ];
 const manifestPath = join(root, ".course-manifest.json");
