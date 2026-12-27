@@ -41,19 +41,13 @@ Weekly Milestone: Go from an empty folder to a live ApnaBazzar v0.1 storefront o
 - **60-Min Lab:** Prompt agent to port Day 1 UI into `frontend/` Vite + React components (skeletons, thumbnails, 300ms debounced search) and create `backend/` Express app with `GET /api/items?q=`; wrap Express with `api = onRequest(app)` (Cloud Functions 2nd Gen), configure `functions.source = "backend"` and Hosting rewrites, test locally with `firebase emulators:start --only functions,hosting`, then `firebase deploy --only functions,hosting`.
 - **30-Min Proof:** Hit live `/api/items?q=phone` in Chrome; edit an item/query in `backend/server.js`, redeploy Functions only (`firebase deploy --only functions`), and prove the live UI updates without touching `frontend/`; type "phone" in live search and watch DevTools Network show 1 API call instead of 5 keystroke calls.
 
-#### Day 4: Blank Screen on Server Drop → 0% Crash Rate (<15ms Fallback)
+#### Day 4 (Combined Day 4–5): Resilient Catalog + Interactive Cart Drawer & Live Cart Events
 
-- **Daily Gain:** Broken UI on offline or 500 error → 0% crash rate with <15ms cached fallback + Retry toast
-- **Ships Today:** Browser localStorage snapshot cache + 3s AbortController timeout + ?fail=true simulated 500 switch in Node.js.
-- **60-Min Lab:** Add ?fail=true on GET /api/items returning 500. Update the Vite + React catalog (`frontend/src/`) to cache valid responses in localStorage and immediately render cached items + red "Live updates paused" Retry banner on timeout/offline/500. Deploy Functions + Hosting (`firebase deploy`).
-- **30-Min Proof:** Toggle DevTools Offline (and test ?fail=true) on the live URL: prove <15ms catalog render with zero uncaught console errors.
-
-#### Day 5: Catalog Demo → Live ApnaBazzar v0.1 + Real-Time Cloud Logs
-
-- **Daily Gain:** Browse-only catalog → Interactive ApnaBazzar v0.1 with 0ms Add-to-Cart & live Cloud Functions (2nd Gen) logs
-- **Ships Today:** Category filter pills + slide-out Cart Drawer (+/-, subtotal) + POST /api/cart-events on Node.js.
-- **60-Min Lab:** Prompt agent to add category pills and slide-out Cart Drawer in `frontend/src/`, and POST /api/cart-events (express.json()) in backend/server.js logging structured JSON cart actions. Deploy Functions + Hosting (`firebase deploy`).
-- **30-Min Proof:** Shop live on a smartphone (verify 0ms UI lag) while watching real POST /api/cart-events JSON arrive in Google Cloud Console → Cloud Functions (2nd Gen) → Logs.
+- **Prerequisite (Blaze):** Student's Firebase project on the **Blaze plan** with budget alerts at $5/$10/$20 and `firebase login` done.
+- **Daily Gain:** Offline/slow/500 errors break the UI → cached fallback (<15ms) + Retry banner; browse-only catalog → category pills, 0ms cart drawer, and live structured cart event logs.
+- **Ships Today:** `GET /api/items?fail=true` simulated 500; localStorage snapshot cache + 3s `AbortController` timeout + red "Live updates paused" Retry banner; category filter pills; slide-out {{CartLabel}} drawer (+/−, subtotal); `POST /api/cart-events` structured JSON logs in Cloud Functions.
+- **60-Min Lab:** Instantiate project placeholders from `PROJECT.md` (`{{EntityPlural}}`, `{{Categories}}`, `{{CurrencyLocale}}`, `{{SampleSearchTerm}}`) and follow `design/UI_REFERENCE.md`; add `?fail=true` + `POST /api/cart-events` in `backend/server.js`; add cache-first snapshot rendering, 3s timeout, retry banner, filter pills, and cart drawer with live event posts in `frontend/`; test with emulators; `firebase deploy --only functions,hosting`.
+- **30-Min Proof:** Toggle DevTools Offline and test `?fail=true` on the live URL: prove <15ms cached render with zero uncaught console errors; filter by category; add/+/− in cart at 0ms; watch structured cart-event JSON appear in Cloud Functions logs from a phone.
 
 ### 📅 Week 2: Mastering Git Safely (With Daily Live Pushes)
 
