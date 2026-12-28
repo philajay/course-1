@@ -132,6 +132,76 @@ flowchart TD
     ERR --> R
 ```
 
+### Network error vs API failure (401/500)
+
+A failed request is not always the same thing. Sometimes the request **never
+reaches the server** (network error). Other times the request **does reach the
+server**, and the server replies with an error status such as **401** or **500**.
+
+```mermaid
+flowchart TD
+    Start["Frontend sends request<br/>GET /api/items?q=..."] --> Reach{"Does the request<br/>reach the server?"}
+
+    Reach -->|"No: offline, DNS failure,<br/>connection refused"| NET["Network error<br/>No HTTP response<br/>Server logs show nothing"]
+    NET --> NETUI["Show cached snapshot +<br/>'Live updates paused'<br/>+ Retry button"]
+
+    Reach -->|"Yes"| Reply{"API replies with<br/>HTTP status"}
+    Reply -->|"200 OK"| OK["Fresh JSON items<br/>Update UI + save snapshot"]
+    Reply -->|"401 Unauthorized"| AUTH["Server replied:<br/>authentication/session problem"]
+    AUTH --> AUTHUI["Do not treat as offline:<br/>prompt sign-in or refresh session;<br/>keep cached view if available"]
+    Reply -->|"500 Server Error"| SRV["Server replied:<br/>API failed internally"]
+    SRV --> SRVUI["Show cached snapshot +<br/>'Live updates paused'<br/>+ Retry button"]
+
+    Start -.->|"Client timeout after 3s<br/>(AbortController cancels waiting)"| TMO["No completed response<br/>treat as unavailable"]
+    TMO --> NETUI
+```
+
+**How to tell them apart**
+
+- **Request never reaches the server (network error):** the browser gets a
+  network failure (offline, DNS failure, connection refused, or the client
+  cancels on timeout). There is **no HTTP response/status** to inspect, and the
+  server logs show nothing for that request. Show the cached snapshot + “Live
+  updates paused” + Retry.
+- **Request reaches the server, API replies 401 or 500:** the HTTP response
+  exists; `response.ok` is false and `response.status` tells us what happened.
+  - **401 Unauthorized:** the API says the user/session is not authenticated
+    (login/security comes in later days). Do not blindly retry as if it were a
+    network outage; prompt sign-in/session refresh and keep cached content if
+    safe.
+  - **500 Server Error:** the API itself failed. Keep the cached snapshot,
+    show the red banner, and let the user Retry. Our `?fail=true` switch creates
+    this exact case on purpose.
+
+```mermaid
+sequenceDiagram
+    actor User as Visitor
+    participant UI as Frontend
+    participant Net as Network
+    participant API as Backend API
+
+    rect rgb(255, 235, 235)
+        User->>UI: opens site
+        UI->>Net: GET /api/items
+        Net-->>UI: network error — never reached API
+        Note over UI,API: No server log; UI shows cache + banner + Retry
+    end
+
+    rect rgb(255, 245, 220)
+        User->>UI: opens site (again)
+        UI->>API: GET /api/items
+        API-->>UI: 500 Internal Server Error
+        Note over UI,API: API replied with error status; UI shows cache + banner + Retry
+    end
+
+    rect rgb(235, 245, 255)
+        User->>UI: opens site (again)
+        UI->>API: GET /api/items
+        API-->>UI: 401 Unauthorized
+        Note over UI,API: API replied: authentication problem; prompt sign-in / refresh session
+    end
+```
+
 ### Cache-first flow, step by step
 
 ```mermaid
