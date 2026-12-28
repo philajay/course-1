@@ -282,9 +282,17 @@ Show the JSON example briefly, reading only key fields:
 > sends POST `/api/cart-events`. The backend validates the payload, writes one
 > structured JSON line to the logs, and replies OK. The UI never waits for this.”
 
-**Ask:** “What if the log request fails? Should the add-to-cart stop working?”
-**Expected answer:** “No — it’s fire-and-forget; catch errors and ignore them for
-UX.”
+**Say:**
+> “Important scope note: resilience today covers the catalog request
+> `GET /api/items` only. The cart is intentionally simple: local UI plus a
+> fire-and-forget event log. Cart API failure handling — retry, offline queue,
+> recovery, persistence — is not built yet and is left for the student to add
+> later.”
+
+**Ask:** “What if the log request fails today? Should the add-to-cart stop
+working?”  
+**Expected answer:** “No — it’s fire-and-forget; UI keeps updating, but no
+retry/recovery for cart events yet — that’s future student work.”
 
 **Say why it matters:**
 > “Visibility: the business can see what people add or remove in real time.

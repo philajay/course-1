@@ -29,26 +29,59 @@ Two big problems appear:
    want to pick items, adjust quantities, see a running total, and the business
    wants a record of what people are doing.
 
-We need two upgrades:
-
-- **Resilience:** remember the last good catalog and keep showing it instantly,
-  with a clear “Live updates paused” notice and a Retry button.
-- **Interactivity + visibility:** category filter pills, a slide-out cart, and
-  live event logs that record cart actions.
-
 ```mermaid
 flowchart LR
-    subgraph Problem["Two gaps after Day 02–03"]
-        P1["Network or server fails<br/>→ blank / broken page"]
-        P2["Catalog is browse-only<br/>→ no cart, no action visibility"]
-    end
-    P1 --> S1["Solution 1: Cache + timeout<br/>+ Retry banner"]
-    P2 --> S2["Solution 2: Filter pills +<br/>Cart Drawer + event logs"]
+    P1["Fragility:<br/>network or API failure can<br/>leave a blank / broken page"]
+    P2["Passive experience:<br/>browse-only catalog<br/>no cart, no action visibility"]
 ```
+
+Before we design fixes, let's look carefully at **how an API request can fail**.
 
 ---
 
-## 2. The Big Picture: A More Prepared Restaurant
+## 2. How Can the API Fail?
+
+A normal request travels from the page, over the network, to the backend API,
+which reads the catalog and sends items back.
+
+```mermaid
+flowchart LR
+    Browser["Browser page"] -->|"GET /api/items?q=..."| Network["Network"]
+    Network -->|"request"| API["Backend API"]
+    API --> Catalog["Catalog source"]
+    Catalog --> API
+    API -->|"JSON response"| Network
+    Network --> Browser
+```
+
+Now here are the common ways that request can fail:
+
+```mermaid
+flowchart TD
+    A["Page asks the API for {{EntityPlural}}"] --> B{"What happens?"}
+    B -->|"Works normally"| OK["200 OK<br/>fresh items arrive"]
+    B -->|"Offline / no network"| OFF["Request never reaches the server<br/>No response at all"]
+    B -->|"Server is slow (>3s)"| SLOW["Page waits, and waits...<br/>No answer in time"]
+    B -->|"Server error (500)"| ERR["Server replies with an error status<br/>API failed"]
+```
+
+What can the user see because of each failure?
+
+- **Offline / weak signal:** the request never reaches the server; no response
+  comes back. The page may spin forever or break.
+- **Slow server:** the request is sent but takes too long. What is a reasonable
+  time to wait? What should the page do while waiting?
+- **API error (for example 500):** the server did reply, but with an error
+  status. The catalog was not returned. (Later, when login exists, `401
+  Unauthorized` is another example of a server error response.)
+- **Result for the user:** blank content, endless spinner, or an ugly error
+  message — and they do not know whether to retry or leave.
+
+Now that we know what can go wrong, let's design the safety net.
+
+---
+
+## 3. The Suggestion: Cache the Last Good Catalog
 
 Remember our restaurant analogy?
 
@@ -56,44 +89,49 @@ Remember our restaurant analogy?
 - **Backend API** = waiter/kitchen
 - **Catalog source** = pantry/recipe book
 
-Today we add three new ideas:
+How does a prepared restaurant survive a kitchen hiccup? It keeps a **backup
+menu** on the table.
 
 - **Cache** = a **backup menu** kept on the table. If the kitchen can’t answer
   right now, guests can still read the last known menu instead of staring at an
   empty table.
+- **Snapshot** = the saved catalog at one moment — like a photo of today’s menu.
+- **localStorage** = a small notebook inside the browser that survives page
+  reloads. That is where the snapshot lives.
 - **Timeout** = the waiter promises: “If the kitchen doesn’t answer in **3
-  seconds**, I’ll stop waiting and tell you it’s delayed.” We use a tool called
-  **AbortController** to cancel the waiting request.
-- **Cart & events** = a **tray** where guests collect items, plus a **notepad**
-  where the waiter writes each action (`added item`, `removed item`) into the
-  kitchen log.
+  seconds**, I’ll stop waiting and tell you it’s delayed.” We use a browser tool
+  called **AbortController** to cancel the waiting request.
+- **Retry** = let the user ask again when they are ready.
 
 ```mermaid
 flowchart TB
     subgraph Browser["Browser (phone / laptop)"]
-        UI["Frontend UI<br/>filters + cart drawer + banner"]
+        UI["Frontend UI<br/>catalog + 'Live updates paused' banner"]
         CACHE["localStorage<br/>last good catalog snapshot"]
     end
 
     subgraph Cloud["Firebase (Blaze plan)"]
-        API["Functions API<br/>GET /api/items • POST /api/cart-events"]
-        LOGS["Cloud Functions logs<br/>structured JSON events"]
+        API["Functions API<br/>GET /api/items"]
     end
 
     SRC["Project catalog source<br/>local seed JSON or API"]
 
     UI <--> CACHE
-    UI -->|"GET /api/items"| API
+    UI -->|"GET /api/items<br/>(3s timeout)"| API
     API --> SRC
     SRC --> API
     API -->|"items JSON"| UI
-    UI -.->|"best-effort POST /api/cart-events"| API
-    API --> LOGS
 ```
+
+> **In plain English:** if the live kitchen fails, show the backup menu
+> instantly and tell the guest “Live updates paused” with a Retry button.
+
+We will also add **interactivity** — category filter pills, a cart drawer, and
+cart event logs — after the resilience flow.
 
 ---
 
-## 3. Plain-English Glossary (New Words Today)
+## 4. Plain-English Glossary (New Words Today)
 
 | Word | Plain meaning | Restaurant analogy |
 | --- | --- | --- |
@@ -116,23 +154,7 @@ flowchart TB
 
 ---
 
-## 4. Resilience: Showing the Backup Menu Instantly
-
-### The three ways a request can fail
-
-```mermaid
-flowchart TD
-    A["Page asks for live {{EntityPlural}}"] --> B{"What happens?"}
-    B -->|"Works normally"| OK["Show fresh items<br/>and save snapshot to localStorage"]
-    B -->|"Offline / no network"| OFF["Keep cached snapshot visible<br/>show red 'Live updates paused' banner"]
-    B -->|"Server is slow (>3s)"| TO["AbortController cancels request<br/>show cached snapshot + banner"]
-    B -->|"Server returns 500 error"| ERR["Do not crash<br/>show cached snapshot + banner"]
-    OFF --> R["User taps Retry → try again"]
-    TO --> R
-    ERR --> R
-```
-
-### Cache-first flow, step by step
+## 5. Cache-First Flow, Step by Step
 
 ```mermaid
 sequenceDiagram
@@ -175,7 +197,7 @@ old, so we tell the user “Live updates paused” and give them a Retry button.
 
 ---
 
-## 5. `?fail=true`: Safe Failure Practice
+## 6. `?fail=true`: Safe Failure Practice
 
 How do you practice a failure without unplugging the internet? We add a switch
 to the API: `GET /api/items?fail=true`.
@@ -197,7 +219,7 @@ live URL. It also makes the frontend’s error path testable:
 
 ---
 
-## 6. Interactivity: Filter Pills and the Cart Drawer
+## 7. Interactivity: Filter Pills and the Cart Drawer
 
 ### Category filter pills
 
@@ -238,7 +260,7 @@ Key points:
 
 ---
 
-## 7. Cart Events and Live Logs
+## 8. Cart Events and Live Logs
 
 Every cart action also tells the backend what happened. We send:
 
@@ -285,9 +307,10 @@ sequenceDiagram
 - **Foundation for later days:** checkout, orders, and real-time dispatcher
   notifications will grow from this event idea.
 
-**Important UX rule:** cart logging is **fire-and-forget**. If the log request
-fails, the customer must still be able to add and change items normally; catch
-errors cleanly so there are no uncaught console errors.
+**Important scope rule:** cart logging is **fire-and-forget**. The UI updates
+locally at 0ms and does not wait for the cart-event request. Cart API failure
+handling — retry, offline queue, conflict recovery, persistence — is **not**
+implemented today and is intentionally left for the student to add later.
 
 **What counts as an action?** `add`, `increment` (tap +), `decrement` (tap −),
 `remove`, and `clear`. Each sends one event with the current quantity and
@@ -295,7 +318,7 @@ subtotal.
 
 ---
 
-## 8. Keeping It Project-Specific and On-Design
+## 9. Keeping It Project-Specific and On-Design
 
 This guide is a template. Everything must fit `{{StoreName}}`:
 
@@ -311,7 +334,7 @@ This guide is a template. Everything must fit `{{StoreName}}`:
 
 ---
 
-## 9. Build → Test → Deploy → Prove
+## 10. Build → Test → Deploy → Prove
 
 ```mermaid
 flowchart LR
@@ -336,10 +359,11 @@ A successful deploy is not proof. Your proof must show:
 
 ---
 
-## 10. Mini-Check: Can You Explain These?
+## 11. Mini-Check: Can You Explain These?
 
 Try each in one plain sentence:
 
+- [ ] What are the ways an API request can fail?
 - [ ] Why a working live app can still show a blank screen
 - [ ] What a cached snapshot is and where it lives
 - [ ] Why we use a 3-second timeout and `AbortController`
@@ -348,6 +372,7 @@ Try each in one plain sentence:
 - [ ] What a category filter pill does
 - [ ] How the cart drawer updates at 0ms
 - [ ] What `POST /api/cart-events` sends and where it is recorded
-- [ ] Why cart event failures must not break the shopping UI
+- [ ] Which failures are covered by resilience today (catalog API only)
+- [ ] What cart failure handling is intentionally left for a later update
 
 If any answer feels fuzzy, re-read that section before starting the lab.
