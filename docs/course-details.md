@@ -53,21 +53,14 @@ Weekly Milestone: Go from an empty folder to a live ApnaBazzar v0.1 storefront o
 
 Weekly Milestone: Master Git’s mental model (HEAD, branches, restore vs revert, PRs, merge conflicts, branch protection) while shipping ApnaBazzar v0.2—keeping infra simple (`firebase deploy --only functions,hosting`, no CI/CD YAML yet).
 
-#### Day 6: Git Savepoints — Working Tree, Staging & Commits
+#### Day 6 (Combined Day 6–7): Git Savepoints + Branching & Live Preview URL
 
-- **Git Focus:** .git/, Working Directory → Staging (git add) → Commit (git commit), git status, git diff, .gitignore.
-- **Daily Gain:** Unversioned folder → Clean Git savepoints + Live Cart Savings & Free-Delivery Progress Bar
-- **Ships Today:** "Free Express Delivery at ₹499" progress bar & savings breakdown in Cart Drawer.
-- **60-Min Lab:** Create .gitignore (node_modules/, .env, .firebase/), git init, commit baseline v0.1. Prompt agent to add Free Delivery progress bar + savings summary; inspect git diff in VS Code before staging & committing #2; deploy Hosting.
-- **30-Min Proof:** Walk through git log --oneline explaining the 3 Git zones; watch the progress bar fill up live on phone.
-
-#### Day 7: Branching & HEAD — Safe Features + Live Preview URL
-
-- **Git Focus:** Movable branch pointers, HEAD, git checkout -b, switching branches without losing work.
-- **Daily Gain:** Risky edits on live main → Isolated feature branch tested on a live Preview URL with 0% risk to production ⚡
-- **Ships Today:** Flash Deals countdown banner on a Firebase Hosting Preview Channel (firebase hosting:channel:deploy flash-deals).
-- **60-Min Lab:** git checkout -b feature/flash-deals. Prompt agent to add top Flash Deals countdown banner. Commit, switch back to main (watch banner vanish cleanly), switch back to branch, and run firebase hosting:channel:deploy flash-deals.
-- **30-Min Proof:** Open both live URLs side-by-side on phone/laptop proving Preview URL has Flash Deals while production main stayed untouched.
+- **Prerequisite:** Working Day 4–5 project; Git installed; student's Firebase project on Blaze for deploys.
+- **Git Focus:** `.git/`, Working Directory → Staging (`git add`) → Commit (`git commit`), `git status`, `git diff`, `.gitignore`, `git log`, branches/HEAD (`git switch -c`), switching without losing work.
+- **Daily Gain:** Unversioned folder + risky live edits → clean Git savepoints + live `{{StoreName}}` Free-Delivery progress bar on `main`, and a Flash Deals countdown banner isolated on a Hosting Preview URL with 0% risk to production.
+- **Ships Today:** `.gitignore` (no `node_modules/`, `.env*`, `.firebaserc`, `.course/`), baseline `v0.1` commit, Free-Delivery progress bar + savings breakdown committed on `main`, `feature/{{FlashDealsChannel}}` branch with Flash Deals countdown banner, Preview Channel deployed via `firebase hosting:channel:deploy {{FlashDealsChannel}}`.
+- **60-Min Lab:** Instantiate project placeholders from `PROJECT.md` and `design/UI_REFERENCE.md`; create `.gitignore` + `git init` + baseline `v0.1` commit; prompt agent to add `{{FreeDeliveryThreshold}}` progress bar + savings breakdown in `{{CartLabel}}` drawer; inspect `git diff`, commit, deploy `firebase deploy --only hosting`; create `feature/{{FlashDealsChannel}}`, add Flash Deals countdown banner, commit, switch back/forth; build and deploy Preview Channel; do not merge yet (merge/undo is Day 8).
+- **30-Min Proof:** Walk `git log --oneline --decorate --graph --all` explaining the 3 Git zones; show live progress bar on phone; open Preview URL and production URL side-by-side proving preview has Flash Deals while production `main` stayed untouched.
 
 #### Day 8: Time Travel & Undo (restore vs reset vs revert)
 
