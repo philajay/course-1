@@ -101,14 +101,25 @@ flowchart TB
 
 ## 4. Git Savepoints: The Three Zones
 
-Git moves your changes through three simple places:
+Think of your changes moving through three states: edited files → staged
+changes → saved commit.
 
 ```mermaid
-flowchart LR
-    W["Working Directory<br/>files you edited"] -->|"git add"| S["Staging Area<br/>changes chosen for next commit"]
-    S -->|"git commit -m 'message'"| R["Repository history<br/>saved snapshots"]
-    R -->|"git log / git diff"| V["View and compare versions"]
+stateDiagram-v2
+    [*] --> Working
+    Working --> Staging: git add
+    Staging --> Committed: git commit -m "message"
+    Committed --> Working: edit files again
+
+    state "Working Directory<br/>files you edited" as Working
+    state "Staging Area<br/>changes chosen for next commit" as Staging
+    state "Repository history<br/>saved snapshots" as Committed
 ```
+
+> **How to read this:** `Working Directory` is your edits; `git add` moves the
+> chosen changes into `Staging Area`; `git commit` locks them into
+> `Repository history` as a savepoint. After a commit, you edit files again and
+> the cycle repeats.
 
 ### Step-by-step story
 
@@ -147,15 +158,25 @@ flowchart LR
 ## 5. Branching: A Safe Copy for Experiments
 
 A **branch** is a movable pointer to a commit. `HEAD` points to the branch you
-are currently on.
+are currently on. The Git graph below shows the same project evolving on two
+lines:
 
 ```mermaid
-flowchart LR
-    A["Commit A<br/>baseline v0.1"] --> B["Commit B on main<br/>Free-Delivery progress bar"]
-    B --> C["main<br/>production stays here"]
-    B -->|"git switch -c<br/>feature/{{FlashDealsChannel}}"| D["Commit D<br/>Flash Deals banner"]
-    D --> E["feature branch<br/>preview only"]
+gitGraph
+    commit id: "baseline v0.1"
+    commit id: "free-delivery bar"
+    branch feature/flash-deals
+    checkout feature/flash-deals
+    commit id: "flash-deals banner"
+    checkout main
+    checkout feature/flash-deals
 ```
+
+> **How to read this:** each dot is a commit (savepoint). `main` moves on as you
+> commit the Free-Delivery bar. When you create
+> `feature/{{FlashDealsChannel}}`, a second line begins. Commits on the feature
+> line do not change `main`. In your project the branch is
+> `feature/{{FlashDealsChannel}}`.
 
 ### What happens when you switch branches?
 
@@ -176,15 +197,34 @@ experiment lives on the branch; if it goes wrong, `main` is unaffected.
 Building the branch locally is useful, but how do you show it on a real phone?
 
 Firebase Hosting **Preview Channels** create a separate temporary URL for your
-branch build:
+branch build. Watch the order of events:
 
 ```mermaid
-flowchart TB
-    M["main branch<br/>build + deploy"] --> P["Production URL<br/>https://project.web.app"]
-    B["feature/{{FlashDealsChannel}}<br/>build + deploy"] --> PV["Preview Channel URL<br/>https://project--{{FlashDealsChannel}}-xxxx.web.app"]
-    P --> USERS["Customers see normal app"]
-    PV --> TEST["You test Flash Deals safely"]
+sequenceDiagram
+    actor Dev as Student
+    participant Git as Git branches
+    participant H as Firebase Hosting
+    participant Prod as Production URL
+    participant Prev as Preview URL
+    participant Phone as Phone / laptop
+
+    Note over Git: main = stable production app
+    Dev->>Git: build main + firebase deploy --only hosting
+    Git->>H: publish main build
+    H-->>Prod: update production site
+    Prod-->>Phone: customers see normal app
+
+    Dev->>Git: git switch feature/{{FlashDealsChannel}}
+    Dev->>H: build branch + hosting:channel:deploy {{FlashDealsChannel}}
+    H-->>Prev: publish branch build
+    Prev-->>Phone: you test Flash Deals safely
+
+    Note over Prod,Phone: Production URL stays unchanged
 ```
+
+> **How to read this:** production is updated only from `main`. The branch
+> build goes to a separate Preview URL, so customers keep seeing the stable
+> production app while you test the Flash Deals banner.
 
 - `firebase deploy --only hosting` publishes the **main** production site.
 - `firebase hosting:channel:deploy {{FlashDealsChannel}}` publishes a **preview
