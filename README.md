@@ -28,7 +28,7 @@ npm run dev
 | 02  | Day 2–3 combined: Vite + React Storefront → Live Express API + Debounced Search | [day-02](./day-02) | Firebase Hosting + Cloud Functions (2nd Gen) |
 | 04  | Day 4–5 combined: Resilient Catalog + Cart Drawer & Live Events | [day-04](./day-04) | Firebase Hosting + Cloud Functions (2nd Gen) |
 | 06  | Day 6–7 combined: Git Savepoints, Branching & Live Preview URL + Free-Delivery Bar | [day-06](./day-06) | Firebase Hosting + Preview Channel |
-| 08  | Day 8–9 combined: Time Travel & Undo + GitHub Pull Requests & Merge Conflicts | [day-08](./day-08) | Firebase Hosting + GitHub PRs |
+| 08  | Day 8–9 combined: Time Travel & Undo + GitHub Remotes & Merge Conflicts | [day-08](./day-08) | Firebase Hosting + GitHub |
 
 ## Common docs
 

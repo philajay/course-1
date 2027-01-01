@@ -3,8 +3,8 @@
 > **Who this is for:** complete beginners, no technical background needed.
 > **Time:** about 20–25 minutes to read.
 > **Goal:** recover safely from mistakes with `git restore` / `reset`, merge
-> `feature/{{FlashDealsChannel}}` live, then collaborate on GitHub with Pull
-> Requests and resolve a real merge conflict.
+> `feature/{{FlashDealsChannel}}` live, then collaborate on GitHub with
+> branches, merges, and a real merge conflict.
 
 ---
 
@@ -12,8 +12,7 @@
 
 You are about to show your {{StoreName}} app:
 
-- You scramble `frontend/src/App.jsx` by accident — not committed yet.
-- You commit a backend change that breaks `/api/items`.
+- You commit a backend change that breaks `/api/items` before pushing.
 - Your `feature/{{FlashDealsChannel}}` branch holds the Flash Deals banner,
   waiting to go live.
 - Then **{{Partner}}** joins. You build **Sort-by-Price**; your partner builds
@@ -22,15 +21,14 @@ You are about to show your {{StoreName}} app:
 Two kinds of danger:
 
 1. **Mistakes in your own work** → you need the right undo tool.
-2. **Two people editing the same lines** → you need a shared remote, Pull
-   Requests, and a safe way to resolve conflicts without deleting someone’s
-   work.
+2. **Two people editing the same lines** → you need a shared remote, branches,
+   and a safe way to resolve conflicts without deleting someone’s work.
 
 ```mermaid
 flowchart LR
     P1["Mistake in uncommitted edits"] --> U1["git restore"]
     P2["Bad local commit"] --> U2["git reset --hard (local only)"]
-    P3["Two people, same file"] --> U3["GitHub origin + PRs +<br/>conflict resolution"]
+    P3["Two people, same file"] --> U3["GitHub origin + branches +<br/>conflict resolution"]
 ```
 
 ---
@@ -161,8 +159,8 @@ sequenceDiagram
     You->>Local: merge feature/{{FlashDealsChannel}} into main
     You->>Origin: git push -u origin main
     Origin-->>Partner: clone / pull repo
-    You->>Origin: push feature branch + open PR
-    Origin-->>Partner: review PR
+    Partner->>Origin: push feature branch after commits
+    Origin-->>You: pull latest main from origin
 ```
 
 ```bash
@@ -186,7 +184,7 @@ git clone {{GitHubRepoUrl}}
 
 ---
 
-## 8. Pull Requests and a Real Merge Conflict
+## 8. Merging Branches and a Real Merge Conflict
 
 You and {{Partner}} branch from the same `main` at the same time:
 
@@ -201,12 +199,12 @@ gitGraph
     checkout feature/stock-badges
     commit id: "low-stock badges"
     checkout main
-    merge feature/sort-price id: "PR #1 merged"
-    merge feature/stock-badges id: "PR #2 resolved"
+    merge feature/sort-price id: "sort-price merged"
+    merge feature/stock-badges id: "stock-badges resolved"
 ```
 
-Both branches edit the **same lines** of `{{CatalogComponent}}`, so PR #2
-conflicts after PR #1 merges:
+Both branches edit the **same lines** of `{{CatalogComponent}}`, so the second
+branch conflicts after `feature/sort-price` is merged into `main`:
 
 ```mermaid
 sequenceDiagram
@@ -214,15 +212,15 @@ sequenceDiagram
     actor B as {{Partner}} (stock-badges)
     participant GH as GitHub origin
 
-    A->>GH: push feature/sort-price, open PR #1
-    B->>GH: push feature/stock-badges, open PR #2
-    GH-->>A: PR #1 merged into main
-    B->>GH: open PR #2 (based on older main)
-    B->>B: git fetch origin + git merge origin/main
+    A->>A: feature/sort-price commit
+    B->>B: feature/stock-badges commit
+    A->>GH: merge sort-price into main + push origin main
+    B->>GH: git fetch origin
+    B->>B: git merge origin/main
     Note over B: conflict markers in {{CatalogComponent}}
     B->>B: VS Code Merge Editor: keep BOTH features
-    B->>GH: commit resolution, push branch
-    GH-->>A: PR #2 merged into main
+    B->>B: git add + commit resolution
+    B->>GH: switch main, pull, merge stock-badges, push
 ```
 
 Conflict markers in the file:
@@ -231,7 +229,7 @@ Conflict markers in the file:
 <<<<<<< HEAD
 // low-stock badge code (your branch)
 =======
-// sort-by-price code (from main / PR #1)
+// sort-by-price code (from main / sort-price)
 >>>>>>> origin/main
 ```
 
@@ -253,7 +251,7 @@ flowchart TD
     E --> F["npm run stack:check + build"]
     F --> G{"Green?"}
     G -->|"No"| D
-    G -->|"Yes"| H["git add + commit + push<br/>merge PR #2"]
+    G -->|"Yes"| H["git add + commit<br/>merge branch into main"]
 ```
 
 ---
@@ -295,9 +293,9 @@ resolving it means keeping both features.
 flowchart LR
     A["Undo drills pass"] --> B["Merge Flash Deals<br/>+ deploy Hosting"]
     B --> C["Push main to origin<br/>add {{Partner}}"]
-    C --> D["PR #1 sort-price<br/>merged"]
-    D --> E["PR #2 stock-badges<br/>resolve conflict"]
-    E --> F["Merge PR #2<br/>pull main + build"]
+    C --> D["feature/sort-price<br/>merged into main"]
+    D --> E["feature/stock-badges<br/>merge main → resolve conflict"]
+    E --> F["Merge stock-badges into main<br/>+ pull/build"]
     F --> G["Deploy Hosting<br/>phone proof"]
 ```
 
@@ -306,7 +304,8 @@ flowchart LR
 1. Explain restore vs reset; timed `<30s` recovery drill.
 2. Show `git restore` recovered the scrambled file in under 30 seconds; history unchanged.
 3. Show merged Flash Deals branch; live URL shows Flash Deals + Free-Delivery.
-4. Show PR #1 and PR #2; walk through conflict resolution markers.
+4. Show `git log --oneline --graph --decorate` with both feature branches merged;
+   show the conflict markers and explain how they were resolved.
 5. Live phone: sorting works, low-stock badges appear only when
    `0 < stock <= {{LowStockThreshold}}`, pills/search/cart still work.
 6. `git remote -v`, `git log --oneline --graph --decorate`; no console errors.
@@ -319,7 +318,7 @@ flowchart LR
 - [ ] What `HEAD~1` and `HEAD~2` mean
 - [ ] When `reset` is safe vs unsafe
 - [ ] What `origin`, push, pull, and clone do
-- [ ] Why features go through branches + Pull Requests
+- [ ] Why we work on feature branches and merge them into `main`
 - [ ] What caused the conflict in `{{CatalogComponent}}`
 - [ ] What `<<<<<<<`, `=======`, `>>>>>>>` mean
 - [ ] Why we keep both features and run `stack:check` + build after resolving

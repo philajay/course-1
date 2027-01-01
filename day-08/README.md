@@ -1,4 +1,4 @@
-# Day 08 (Combined Day 8–9) — Time Travel & Undo + GitHub Pull Requests & Merge Conflicts
+# Day 08 (Combined Day 8–9) — Time Travel & Undo + GitHub Remotes & Merge Conflicts
 
 > **This is a template guide.** The agent must instantiate every `{{...}}`
 > placeholder from `PROJECT.md` and prior plans before guiding the user.
@@ -63,15 +63,17 @@
    scrambled UI and a bad backend commit in under 30 seconds, then merge the
    waiting `feature/{{FlashDealsChannel}}` branch live.
 2. **Collaborate on GitHub:** push the repo to `origin`, add `{{Partner}}`, and
-   ship two features through Pull Requests — creating a real merge conflict in
-   `{{CatalogComponent}}` and resolving it while keeping both features.
+   ship two features on branches — merging the first into `main`, then creating
+   and resolving a real merge conflict on the second branch while keeping both
+   features.
 
 ## Daily Gain
 
 - **Day 8:** Panic after breaking code → confident **<30-second recovery**, then
   merge + deploy Flash Deals live.
 - **Day 9:** Solo local coding → two collaborators shipping **Sort-by-Price** +
-  **Low-Stock Badges** simultaneously to the live site through reviewed PRs.
+  **Low-Stock Badges** simultaneously to the live site through branches and a
+  resolved merge conflict.
 
 ## What changed today
 
@@ -83,17 +85,18 @@
 - Two feature branches:
   - `feature/sort-price` → Sort by Price dropdown
   - `feature/stock-badges` → “Only X left!” low-stock badges
-- Pull Request #1 merged; Pull Request #2 created a real conflict in
-  `{{CatalogComponent}}`, resolved in VS Code Merge Editor keeping both
-  features, merged, and deployed live.
+- `feature/sort-price` committed and merged into `main` and pushed.
+- `feature/stock-badges` fetched latest `origin/main`, `git merge origin/main`
+  created a real conflict in `{{CatalogComponent}}`, resolved in VS Code Merge
+  Editor keeping both features, then merged into `main`.
 
 ## Ships Today
 
 - Recovered healthy `main` with `feature/{{FlashDealsChannel}}` merged
-- Correct explanation of `restore` vs `reset` vs `revert` and `HEAD~1`/`HEAD~2`
+- Correct explanation of `restore` vs `reset` (`--hard`) and `HEAD~1`/`HEAD~2`
 - GitHub repo with `origin` + collaborator
-- PR #1: Sort-by-Price dropdown merged
-- PR #2: Low-Stock badges with resolved conflict merged
+- `feature/sort-price` merged into `main` with Sort-by-Price dropdown
+- `feature/stock-badges` merged into `main` with resolved conflict + low-stock badges
 - Live site showing Flash Deals + Free-Delivery bar + sorting + low-stock badges
 
 ## Before You Start — Git + GitHub + Firebase
@@ -121,13 +124,13 @@
 
 | Time | Phase | What |
 | ---- | ----- | ---- |
-| 0–10 min | Kickoff | Instantiate plan; review undo decision tree + remote/PR flow |
-| 10–25 min | Drills | Scramble UI → `git restore`; bad commit → `git revert`; `reset` rules |
+| 0–10 min | Kickoff | Instantiate plan; review undo decision tree + remote/branch/merge flow |
+| 10–25 min | Drills | Scramble UI → `git restore`; bad commit → `git reset --hard` rules |
 | 25–40 min | Merge Flash Deals | Merge `feature/{{FlashDealsChannel}}` → build + deploy Hosting |
 | 40–55 min | GitHub remote | Add `origin`, push `main`, add collaborator, partner clones/pulls |
-| 55–70 min | Feature A | `feature/sort-price` → PR #1 → merge |
-| 70–85 min | Feature B + conflict | `feature/stock-badges` → PR #2 → resolve conflict in VS Code → merge + deploy |
-| 85–90 min | Proof | Recovery drill, PR conflict walkthrough, live phone test with all features |
+| 55–70 min | Feature A | `feature/sort-price` → commit → merge into `main` → push |
+| 70–85 min | Feature B + conflict | `feature/stock-badges` → merge `origin/main` → resolve conflict in VS Code → merge + deploy |
+| 85–90 min | Proof | Recovery drill, conflict walkthrough, live phone test with all features |
 
 ## Lab
 
@@ -204,7 +207,7 @@ git push -u origin main
 Add `{{Partner}}` as collaborator in GitHub → Settings → Collaborators. The
 partner accepts the invite and clones/pulls the repo.
 
-### 6. Partner A — Sort-by-Price branch + PR #1
+### 6. Partner A — Sort-by-Price branch, merge into `main`
 
 ```bash
 git switch main
@@ -225,12 +228,13 @@ npm run stack:check
 git diff
 git add frontend/src
 git commit -m "feat: add sort by price dropdown"
-git push -u origin feature/sort-price
+git switch main
+git merge feature/sort-price
+npm run stack:check
+git push origin main
 ```
 
-Open PR #1 (`feature/sort-price` → `main`), review, and merge.
-
-### 7. Partner B — Low-Stock badges + PR #2 conflict
+### 7. Partner B — Low-Stock badges + merge conflict
 
 ```bash
 git switch main
@@ -251,10 +255,10 @@ npm run stack:check
 git diff
 git add frontend/src
 git commit -m "feat: add low-stock badges"
-git push -u origin feature/stock-badges
 ```
 
-Open PR #2 (`feature/stock-badges` → `main`). Now trigger the conflict:
+Now merge the updated `main` into the stock-badges branch to trigger the
+conflict:
 
 ```bash
 git switch feature/stock-badges
@@ -270,19 +274,22 @@ pills, cart). Markers look like:
 <<<<<<< HEAD
 // low-stock badge code
 =======
-// sort-by-price code from PR #1
+// sort-by-price code from main / sort-price
 >>>>>>> origin/main
 ```
+
+Commit the resolution, then merge the branch into `main` and push:
 
 ```bash
 npm run stack:check
 cd frontend && npm run build && cd ..
 git add {{CatalogComponent}}
 git commit -m "merge: resolve sort-price and low-stock badge conflict"
-git push origin feature/stock-badges
+git switch main
+git pull origin main
+git merge feature/stock-badges
+git push origin main
 ```
-
-Refresh PR #2, confirm the diff is clean, and merge PR #2 into `main`.
 
 ### 8. Pull merged `main` and deploy
 
@@ -308,8 +315,9 @@ firebase deploy --only hosting
    confirm endpoint works.
 4. **Merge Flash Deals proof:** Show `git log --oneline --graph --decorate`
    with `feature/{{FlashDealsChannel}}` merged into `main`.
-5. **PR + conflict proof:** Show PR #1 and PR #2 on GitHub; walk through PR #2's
-   resolved conflict and explain `<<<<<<<` / `=======` / `>>>>>>>`.
+5. **Merge + conflict proof:** Show `git log --oneline --graph --decorate`
+   with both feature branches merged; show the conflict markers and explain how
+   both features were kept.
 6. **Live phone proof:** On production URL:
    - Change Sort by Price Low → High / High → Low; order updates.
    - Low-stock badges appear only when `0 < stock <= {{LowStockThreshold}}`.
@@ -317,7 +325,8 @@ firebase deploy --only hosting
      savings breakdown work; category pills/search/cart still work.
    - Domain + design relevance: only {{StoreName}}'s {{EntityPlural}}; matches
      `design/UI_REFERENCE.md`; zero uncaught console errors.
-7. **Remote proof:** Show `git remote -v`, pushed branches, and merged PRs.
+7. **Remote proof:** Show `git remote -v`, pushed `main`, and merged feature
+   branches in `git log --graph --all`.
 
 ## Acceptance checklist
 
@@ -328,9 +337,9 @@ firebase deploy --only hosting
 - [ ] Can explain `restore` vs `reset` vs `revert` and `HEAD~1`/`HEAD~2`
 - [ ] `feature/{{FlashDealsChannel}}` merged into `main` and deployed
 - [ ] GitHub `origin` configured; `main` pushed; `{{Partner}}` added
-- [ ] PR #1 (`feature/sort-price`) merged with working sort dropdown
-- [ ] PR #2 (`feature/stock-badges`) merged with low-stock badges
-- [ ] Real conflict in `{{CatalogComponent}}` resolved keeping both features
+- [ ] `feature/sort-price` merged into `main` with working sort dropdown
+- [ ] `feature/stock-badges` merged with low-stock badges after conflict
+      `git merge origin/main` in `{{CatalogComponent}}` resolved keeping both
 - [ ] `npm run stack:check` + frontend build pass after resolution
 - [ ] Final Hosting deploy; live phone shows Flash Deals + Free-Delivery +
       sorting + low-stock badges together, no uncaught console errors
