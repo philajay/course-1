@@ -172,9 +172,9 @@ Verify: `/api/items` works again; history shows both the bad commit and the new
 undo commit. This is safe even after pushing.
 
 > **Optional local-only reset practice:** on a throwaway local commit (never
-> pushed), try `git reset --soft HEAD~1` to keep changes staged, or
-> `git reset --hard HEAD~1` to discard them. Never use `git reset` on shared
-> commits — use `git revert`.
+> pushed), try `git reset --hard HEAD~1` to discard the commit and its changes
+> completely. Never use `git reset --hard` on shared commits — coordinate with
+> your team before changing history.
 
 ### 4. Merge `feature/{{FlashDealsChannel}}` into `main` and deploy
 

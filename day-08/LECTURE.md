@@ -2,9 +2,9 @@
 
 > **Who this is for:** complete beginners, no technical background needed.
 > **Time:** about 20–25 minutes to read.
-> **Goal:** recover safely from mistakes with `git restore` / `reset` / `revert`,
-> merge `feature/{{FlashDealsChannel}}` live, then collaborate on GitHub with
-> Pull Requests and resolve a real merge conflict.
+> **Goal:** recover safely from mistakes with `git restore` / `reset`, merge
+> `feature/{{FlashDealsChannel}}` live, then collaborate on GitHub with Pull
+> Requests and resolve a real merge conflict.
 
 ---
 
@@ -13,7 +13,7 @@
 You are about to show your {{StoreName}} app:
 
 - You scramble `frontend/src/App.jsx` by accident — not committed yet.
-- You commit a backend change that breaks `/api/items` — maybe already pushed.
+- You commit a backend change that breaks `/api/items`.
 - Your `feature/{{FlashDealsChannel}}` branch holds the Flash Deals banner,
   waiting to go live.
 - Then **{{Partner}}** joins. You build **Sort-by-Price**; your partner builds
@@ -29,9 +29,8 @@ Two kinds of danger:
 ```mermaid
 flowchart LR
     P1["Mistake in uncommitted edits"] --> U1["git restore"]
-    P2["Bad local commit"] --> U2["git reset (local only)"]
-    P3["Bad shared commit"] --> U3["git revert (safe undo)"]
-    P4["Two people, same file"] --> U4["GitHub origin + PRs +<br/>conflict resolution"]
+    P2["Bad local commit"] --> U2["git reset --hard (local only)"]
+    P3["Two people, same file"] --> U3["GitHub origin + PRs +<br/>conflict resolution"]
 ```
 
 ---
@@ -81,89 +80,48 @@ git status   # clean again
 
 ---
 
-## 4. Undo Tool #2 — `git reset` (Local Commits Only)
+## 4. Undo Tool #2 — `git reset --hard` (Local Commits Only)
 
-Use when you committed locally and **have not pushed/shared** the commit.
+Use when you want to **discard local commits and their changes** — only for
+commits that have **not** been pushed/shared.
 
 ```mermaid
-flowchart TD
-    A["Move branch/HEAD back<br/>git reset HEAD~N ..."] --> B{"Which option?"}
-    B -->|"--soft"| S["Changes stay STAGED<br/>ready to recommit"]
-    B -->|"--mixed (default)"| M["Changes stay in Working Directory<br/>unstaged"]
-    B -->|"--hard"| H["Changes are DELETED<br/>careful!"]
+flowchart LR
+    A["Bad local commit(s)"] -->|"git reset --hard HEAD~1"| B["Branch/HEAD moves back<br/>those changes are DELETED"]
 ```
 
 ```bash
-git reset --soft HEAD~1   # undo last commit, keep changes staged
-git reset HEAD~1          # undo last commit, keep edits in working tree
-git reset --hard HEAD~2   # delete last two commits AND their changes (danger)
+git reset --hard HEAD~1   # delete the last local commit and its changes
+git reset --hard HEAD~2   # delete the last two local commits and changes
 ```
 
-Why `HEAD~2`? The last two local commits were messy attempts; `--soft HEAD~2`
-lets you redo them as one clean commit. Or `--hard HEAD~1` discards a failed
-local experiment.
+- `HEAD~1` = one commit back; `HEAD~2` = two commits back.
+- `--hard` deletes the commit from the branch **and** deletes those file changes.
+- It rewrites local history — never use it on commits already pushed/shared;
+  coordinate with your team before changing shared history.
 
-**Rule:** `git reset` rewrites history. Use only **before pushing**. On shared
-history use `git revert`.
+**Rule:** use `git reset --hard` only on local work you fully intend to discard,
+before pushing.
 
 ---
 
-## 5. Undo Tool #3 — `git revert` (Safe for Shared History)
-
-Use when a bad commit is already pushed/shared. Git adds a **new commit** that
-reverses the bad one.
-
-```mermaid
-gitGraph
-    commit id: "baseline v0.1"
-    commit id: "good feature"
-    commit id: "bad backend change"
-    commit id: "revert bad change"
-```
-
-```bash
-git revert HEAD --no-edit
-```
-
-```mermaid
-sequenceDiagram
-    actor Dev as Student
-    participant Git as Local Git
-    participant Remote as GitHub origin
-
-    Dev->>Git: commit bad change
-    Dev->>Remote: git push
-    Remote-->>Git: partner pulls bad change
-    Dev->>Git: git revert HEAD --no-edit
-    Dev->>Remote: git push revert commit
-    Note over Remote: Everyone pulls the safe undo
-```
-
-- History keeps both the bad commit and the undo commit.
-- Nobody’s history is rewritten; everyone can pull safely.
-
----
-
-## 6. Choose the Right Undo Tool
+## 5. Choose the Right Undo Tool
 
 ```mermaid
 flowchart TD
     Q1{"Mistake in uncommitted edits?"}
     Q1 -->|"Yes"| R["git restore file"]
-    Q1 -->|"No, committed"| Q2{"Pushed / shared?"}
-    Q2 -->|"No — local only"| RES["git reset [--soft/--mixed/--hard] HEAD~N"]
-    Q2 -->|"Yes — shared"| REV["git revert commit"]
+    Q1 -->|"No — already committed locally"| RES["git reset --hard HEAD~N"]
 ```
 
-| Tool | Timeline changed? | Safe after push? | Use for |
-| --- | --- | --- | --- |
-| `git restore` | No | N/A (uncommitted only) | Discard local edits / unstage |
-| `git reset` | **Yes** | **No** | Reorganize/discard local commits |
-| `git revert` | No — adds undo commit | **Yes** | Undo pushed/shared commits |
+| Tool | Timeline changed? | Use for |
+| --- | --- | --- |
+| `git restore` | No | Discard local edits / unstage |
+| `git reset --hard` | **Yes** | Discard local commits + changes before pushing |
 
 ---
 
-## 7. Finish the Local Job: Merge Flash Deals & Deploy
+## 6. Finish the Local Job: Merge Flash Deals & Deploy
 
 After recovery drills, merge the waiting branch and verify it live:
 
@@ -189,7 +147,7 @@ Production URL now shows Flash Deals + Free-Delivery progress bar together.
 
 ---
 
-## 8. Sharing with GitHub: `origin`, Push & Pull
+## 7. Sharing with GitHub: `origin`, Push & Pull
 
 Now share the project and let **{{Partner}}** join.
 
@@ -228,7 +186,7 @@ git clone {{GitHubRepoUrl}}
 
 ---
 
-## 9. Pull Requests and a Real Merge Conflict
+## 8. Pull Requests and a Real Merge Conflict
 
 You and {{Partner}} branch from the same `main` at the same time:
 
@@ -300,7 +258,7 @@ flowchart TD
 
 ---
 
-## 10. The Two Features
+## 9. The Two Features
 
 ### Feature A — Sort-by-Price dropdown
 Add a dropdown: `Default`, `Price: Low to High`, `Price: High to Low`.
@@ -323,7 +281,7 @@ resolving it means keeping both features.
 
 ---
 
-## 11. Project-Specific + Design + Deploy Proof
+## 10. Project-Specific + Design + Deploy Proof
 
 - Use `{{StoreName}}`, `{{EntityPlural}}`, `{{Categories}}`,
   `{{CurrencyLocale}}`, `{{CatalogComponent}}`, `{{Partner}}`,
@@ -345,8 +303,8 @@ flowchart LR
 
 **Proof checklist**
 
-1. Explain restore vs reset vs revert; timed `<30s` recovery drill.
-2. Show bad commit + `git revert` commit; endpoint works.
+1. Explain restore vs reset; timed `<30s` recovery drill.
+2. Show `git restore` recovered the scrambled file in under 30 seconds; history unchanged.
 3. Show merged Flash Deals branch; live URL shows Flash Deals + Free-Delivery.
 4. Show PR #1 and PR #2; walk through conflict resolution markers.
 5. Live phone: sorting works, low-stock badges appear only when
@@ -355,12 +313,11 @@ flowchart LR
 
 ---
 
-## 12. Mini-Check: Can You Explain These?
+## 11. Mini-Check: Can You Explain These?
 
-- [ ] `git restore` vs `git reset` vs `git revert`
+- [ ] `git restore` vs `git reset`
 - [ ] What `HEAD~1` and `HEAD~2` mean
 - [ ] When `reset` is safe vs unsafe
-- [ ] Why `revert` adds a new commit
 - [ ] What `origin`, push, pull, and clone do
 - [ ] Why features go through branches + Pull Requests
 - [ ] What caused the conflict in `{{CatalogComponent}}`
