@@ -41,7 +41,37 @@ flowchart LR
 
 ---
 
-## 2. The Big Picture: A Restaurant with Savepoints
+## 2. What Git Looks Like: The `main` Timeline and Branches
+
+Git is a **timeline of savepoints**. The main timeline is called `main`.
+Every dot on a line is a **commit** — a saved version of the project. From any
+commit, you can start a **branch**: a side timeline for an experiment.
+
+```mermaid
+gitGraph
+    commit id: "start"
+    commit id: "day 2 catalog"
+    commit id: "day 4 cache + cart"
+    branch feature/flash-deals
+    checkout feature/flash-deals
+    commit id: "flash-deals banner"
+    checkout main
+    commit id: "free-delivery bar"
+    branch feature/reviews
+    checkout feature/reviews
+    commit id: "reviews experiment"
+    checkout main
+```
+
+> **How to read this:** time moves left to right. `main` is the stable
+> timeline customers use. Each commit is a savepoint you can return to.
+> Branches (`feature/flash-deals`, `feature/reviews`) split off from `main`
+> without changing it. Later, a branch can be merged back into `main` when it
+> is ready.
+
+---
+
+## 3. The Big Picture: A Restaurant with Savepoints
 
 Think of your live app as a busy restaurant.
 
@@ -77,7 +107,7 @@ flowchart TB
 
 ---
 
-## 3. Plain-English Glossary
+## 4. Plain-English Glossary
 
 | Word | Plain meaning | Restaurant analogy |
 | --- | --- | --- |
@@ -99,7 +129,7 @@ flowchart TB
 
 ---
 
-## 4. Git Savepoints: The Three Zones
+## 5. Git Savepoints: The Three Zones
 
 Think of your changes moving through three states: edited files → staged
 changes → saved commit.
@@ -155,7 +185,7 @@ flowchart LR
 
 ---
 
-## 5. Branching: A Safe Copy for Experiments
+## 6. Branching: A Safe Copy for Experiments
 
 A **branch** is a movable pointer to a commit. `HEAD` points to the branch you
 are currently on. The Git graph below shows the same project evolving on two
@@ -192,7 +222,7 @@ experiment lives on the branch; if it goes wrong, `main` is unaffected.
 
 ---
 
-## 6. Preview URL: Showing the Branch Without Touching Production
+## 7. Preview URL: Showing the Branch Without Touching Production
 
 Building the branch locally is useful, but how do you show it on a real phone?
 
@@ -237,7 +267,7 @@ Day 08.
 
 ---
 
-## 7. Feature 1: Free-Delivery Progress Bar + Savings Breakdown
+## 8. Feature 1: Free-Delivery Progress Bar + Savings Breakdown
 
 In the {{CartLabel}} drawer, show a **progress bar** toward free delivery.
 
@@ -270,7 +300,7 @@ on `main`, deploy Hosting, and verify on a phone.
 
 ---
 
-## 8. Feature 2: Flash Deals Countdown Banner (On a Branch)
+## 9. Feature 2: Flash Deals Countdown Banner (On a Branch)
 
 On the feature branch, add a small **top banner** with a live countdown:
 
@@ -303,7 +333,7 @@ sequenceDiagram
 
 ---
 
-## 9. Keeping It Project-Specific and On-Design
+## 10. Keeping It Project-Specific and On-Design
 
 This guide is a template. Everything must fit `{{StoreName}}`:
 
@@ -319,7 +349,7 @@ This guide is a template. Everything must fit `{{StoreName}}`:
 
 ---
 
-## 10. What We Can Prove Today
+## 11. What We Can Prove Today
 
 ```mermaid
 flowchart LR
@@ -348,7 +378,7 @@ Proof checklist:
 
 ---
 
-## 11. Mini-Check: Can You Explain These?
+## 12. Mini-Check: Can You Explain These?
 
 Try each in one plain sentence:
 

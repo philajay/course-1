@@ -62,21 +62,13 @@ Weekly Milestone: Master Git’s mental model (HEAD, branches, restore vs revert
 - **60-Min Lab:** Instantiate project placeholders from `PROJECT.md` and `design/UI_REFERENCE.md`; create `.gitignore` + `git init` + baseline `v0.1` commit; prompt agent to add `{{FreeDeliveryThreshold}}` progress bar + savings breakdown in `{{CartLabel}}` drawer; inspect `git diff`, commit, deploy `firebase deploy --only hosting`; create `feature/{{FlashDealsChannel}}`, add Flash Deals countdown banner, commit, switch back/forth; build and deploy Preview Channel; do not merge yet (merge/undo is Day 8).
 - **30-Min Proof:** Walk `git log --oneline --decorate --graph --all` explaining the 3 Git zones; show live progress bar on phone; open Preview URL and production URL side-by-side proving preview has Flash Deals while production `main` stayed untouched.
 
-#### Day 8: Time Travel & Undo (restore vs reset vs revert)
+#### Day 8 (Combined Day 8–9): Time Travel & Undo + GitHub Remotes, Pull Requests & Merge Conflicts
 
-- **Git Focus:** Local discard (git restore), local history rewrite (git reset --soft/--hard), safe shared rollback (git revert).
-- **Daily Gain:** Panic when breaking code → <30-second confident recovery back to a healthy live site
-- **Ships Today:** Recovered healthy main with feature/flash-deals merged live.
-- **60-Min Lab:** Drill 1: recklessly scramble `frontend/src/App.jsx` → inspect git diff → undo in 1s via git restore. Drill 2: break /api/items, commit it, then safely reverse via git revert HEAD --no-edit. Merge feature/flash-deals into main and deploy Functions + Hosting.
-- **30-Min Proof:** Timed 30s recovery drill + explanation of restore vs reset vs revert; confirm live site shows Flash Deals cleanly.
-
-#### Day 9: GitHub Remotes, Pull Requests & Merge Conflicts
-
-- **Git Focus:** origin, push/pull, Pull Requests, resolving `<<<<<<<` / `=======` / `>>>>>>>` in VS Code Merge Editor.
-- **Daily Gain:** Solo coding → 2 devs shipping Sort-by-Price + Low-Stock Badges simultaneously onto live URL
-- **Ships Today:** Sort by Price dropdown + "🔥 Only X left!" low-stock badges merged onto live main.
-- **60-Min Lab:** Push repo to GitHub; pair up as collaborators. Partner A builds feature/sort-price and Partner B builds feature/stock-badges in the same catalog React component (`frontend/src/components/ProductGrid.jsx`). Merge PR #1, pull main into PR #2 to trigger a real Merge Conflict, resolve carefully keeping both features, merge, and deploy Functions + Hosting.
-- **30-Min Proof:** Walk through resolved conflict in GitHub PR; verify both sorting and stock badges work together on live .web.app.
+- **Git Focus:** `git restore`, `git reset` (`--soft`/`--mixed`/`--hard`, `HEAD~N`), `git revert`; `origin` push/pull, Pull Requests, resolving `<<<<<<<` / `=======` / `>>>>>>>` in VS Code Merge Editor.
+- **Daily Gain:** Panic after breaking code → <30s confident recovery; solo local coding → two collaborators shipping Sort-by-Price + Low-Stock Badges live through reviewed PRs.
+- **Ships Today:** Recovered healthy `main` with `feature/{{FlashDealsChannel}}` merged & deployed; GitHub repo with `origin` + `{{Partner}}`; PR #1 Sort-by-Price dropdown; PR #2 “Only X left!” low-stock badges with resolved merge conflict in `{{CatalogComponent}}`; both features live.
+- **60-Min Lab:** Instantiate project placeholders from `PROJECT.md` and `design/UI_REFERENCE.md`; drill `git restore` on scrambled `frontend/src/App.jsx` and `git revert HEAD --no-edit` on broken `/api/items`; merge `feature/{{FlashDealsChannel}}` + deploy Hosting; add `origin` + push main + collaborator; Partner A builds `feature/sort-price` (PR #1 merged), Partner B builds `feature/stock-badges` (PR #2), pull `origin/main` into PR #2 to create conflict, resolve in VS Code keeping both, merge + pull + build + deploy.
+- **30-Min Proof:** Timed <30s recovery drill + explain restore vs reset vs revert; walk PR #2 resolved conflict; show merged Flash Deals live; verify sorting + low-stock badges together on phone with no console errors.
 
 #### Day 10: Branch Protection, Peer Reviews & ApnaBazzar v0.2
 

@@ -57,3 +57,17 @@ Each day's README should include:
 8. **Tutor skill** — the project template ships `.opencode/skills/tutor/SKILL.md`
    (and `/tutor`) so students can ask beginner questions about the loaded
    lecture or get one small incremental change explained/guided safely.
+
+## Mermaid diagrams
+
+Lectures and guides should use the Mermaid diagram type that matches the
+concept, not flowcharts by default:
+
+- `gitGraph` for Git commits/branches, `sequenceDiagram` for ordered
+  interactions, `stateDiagram-v2` for state/lifecycle, `erDiagram` for database
+  relationships, `flowchart` for decisions/logic.
+- Keep labels in plain language for nontechnical students; avoid unexplained
+  jargon.
+- One diagram = one idea. Add a short caption or “How to read this” note.
+- Ensure diagrams render on GitHub/Mermaid-supported viewers and verify syntax
+  before committing.
